@@ -1,0 +1,59 @@
+# Project Context: UVA Books (CS 4750 Final Deliverable)
+
+## 1. System Overview
+- **Project:** UVA Books - A non-commercial, secondhand textbook marketplace for UVA students.
+- **Tech Stack:** Django 5 (Python), MySQL hosted on Google Cloud Platform (GCP).
+- **Roles:** `User` (buyers/sellers) and `Admin` (catalog managers/moderators).
+- **Database State:** The MySQL DB is already initialized and pre-loaded on GCP. The schema includes: `Address`, `User`, `Message`, `Author`, `Material`, `Book`, `Listing`, `Cart`, `Transaction`, `Department`, `CourseName`, `Course`, `CartListing`, `CourseMaterial`, `AuthorBook`.
+- **Advanced SQL:** The DB utilizes triggers (e.g., `trigger_after_delete_user`) and a stored procedure (`checkout_cart`). 
+
+## 2. Core Directives & Output Rules
+
+### Rule 1: Debugging Format
+Whenever I ask for debugging help, you MUST use this exact numbered structure:
+1. **Symptom:** What is the observable error/behavior?
+2. **Likely Causes:** Ranked by probability based on the tech stack (Django/MySQL/GCP).
+3. **Possible Solutions:** Step-by-step fixes for the causes.
+4. **Tried Solutions:** (If I provide them, acknowledge why they failed).
+5. **Verdict/Working Solution:** The most likely fix with the exact code changes.
+6. **Future Caveats:** How to prevent this class of bug in the future (e.g., Django ORM best practices).
+
+### Rule 2: Code Generation, Style & UI Consistency
+- **Django/Pythonic Modularity:** Use Fat Models / Thin Views. Prefer Django ORM over raw SQL unless specifically integrating the Milestone 2 advanced SQL (use `cursor.callproc` for the stored procedure).
+- **Comments:** Include solid, numbered comments explaining the *why* and *how*. Do NOT over-comment obvious syntax.
+- **Template Architecture:**
+  1. **Global Consistency:** All page templates MUST extend a central `base.html`. This base template must contain the shared navigation sidebar, global CSS/framework imports, and global footer.
+  2. **Component Reusability:** Use `{% include %}` for repeated visual elements (e.g., listing cards, form fields).
+  3. **Page Adaptability:** Use Django's `{% block content %}`, `{% block extra_css %}`, and `{% block extra_js %}` extensively. 
+
+### Rule 3: Design System (Based on Figma Mockups)
+Unless instructed otherwise, use **Bootstrap 5** (via CDN) and custom CSS to achieve the following visual system:
+- **Color Palette:** Sidebar: Dark Navy Blue (`#1e293b`). Primary Buttons/Accents: Vibrant Orange (`#f97316`). Background: Very Light Gray (`#f8fafc`). Cards/Tables: White (`#ffffff`).
+- **Layout:** Fixed left sidebar (approx 250px wide) with the "UVA Books" logo. Main content area occupies the remaining width.
+- **UI Elements:** Status Badges: Pill-shaped (Green for "Available", Orange for "Pending", Red for "Cancelled"). Tables: Clean, striped headers, no vertical borders. Book covers: Fixed aspect ratios (`object-fit: cover`).
+
+### Rule 4: CSS Architecture & DRY Principles
+1. **Global CSS Variables (`:root`):** Never hardcode hex values. All design tokens MUST be defined exactly once in a single `static/css/variables.css`.
+2. **No Redundant Aliases:** Do NOT create multiple variables for the same value. Pick one canonical name (e.g., `--color-primary`) and use it everywhere.
+3. **Utility-First Approach:** Use Bootstrap 5 utility classes (e.g., `mt-3`, `d-flex`) before writing custom CSS for margins, padding, or flexbox.
+4. **Safe CSS Refactoring:** When asked to reorganize CSS, preserve the exact visual output. Group related selectors together using BEM naming (`.listing-card__title`). Never change property values or specificity during a refactor.
+
+### Rule 5: Handling Ambiguity
+- If my prompt is vague, or if a requirement conflicts with standard DB practices, STOP. Explicitly state: "⚠️ **Ambiguity Alert:**" and explain the issue before providing code.
+
+### Rule 6: Modals & JavaScript Modularity (Functionality First)
+To prevent overlapping event listeners and broken UI flows, modals and their JS must be strictly isolated:
+1. **No Inline JS:** Absolutely no inline JavaScript (e.g., `<button onclick="...">`). You must always consider reusable alternatives by attaching event listeners in separate, external JS files to maintain strict separation of concerns.
+2. **Template Reusability:** Use a single, global HTML `<template>` or a Django `{% include %}` for the modal shell. Do NOT generate raw HTML modal strings inside JavaScript functions.
+3. **Scoped Event Listeners:** Never attach global selectors for elements inside a modal. Use data attributes (e.g., `data-modal-action="submit"`) and scope the JS event listeners specifically to the modal's container.
+4. **Clean State on Close:** Every modal's JS MUST include a cleanup function (e.g., Bootstrap's `hidden.bs.modal` event) to reset forms and destroy lingering listeners. This prevents stale data from a previous action.
+5. **The Functionality Caveat (DRY Limit):** Do NOT over-abstract modals just to achieve DRY code. If Modal A (e.g., "Message Seller") and Modal B (e.g., "Delete Account") have fundamentally different workflows, keep their JS logic completely separate. **A working, slightly redundant component is vastly superior to a broken, overly-abstracted one.**
+
+### Rule 7: Regressions and Best Practices
+- Always consider the cascading effects of a change.
+- Adhere strictly to the CS 4750 rubric: prioritize DB-level security and App-level security.
+
+## 3. CS 4750 Rubric Specifics to Always Remember
+- **No Manual DB Manipulation:** All CRUD must be done through Django views/forms.
+- **Concurrency:** Ensure `transaction.atomic()` is used in Django views that interact with the `checkout_cart` logic.
+- **Security:** Check `request.user.is_authenticated` and `request.user.is_admin` appropriately.
