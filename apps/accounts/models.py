@@ -9,26 +9,58 @@
 # DROP these tables, so schema changes must be applied with SQL, never with
 # `makemigrations`/`migrate`. `db_table` is pinned to the exact legacy name.
 #
-# 1. The `User` class below is NOT Django's auth user. The project still uses
-#    `django.contrib.auth.models.User` for `request.user`; this model maps the
-#    legacy `User` table that owns marketplace data (addresses, listings, etc.).
-#    Wiring it into AUTH_USER_MODEL would require AbstractBaseUser + managers.
+# 1. The `User` class below IS the project's auth user: it subclasses
+#    AbstractUser and is wired in through AUTH_USER_MODEL = 'accounts.User'.
+#    It maps the legacy `User` table, which owns marketplace data (addresses,
+#    listings, etc.) and also holds the auth columns (password, last_login,
+#    is_staff, is_superuser, is_active, date_joined).
 # 2. `is_admin` is a MySQL TINYINT flag (0/1). BooleanField converts it to a
 #    Python bool so `if user.is_admin:` behaves correctly instead of treating
 #    the string "0" as truthy.
 # 3. `on_delete=DO_NOTHING` is retained from inspectdb: referential actions are
 #    enforced inside MySQL (including `trigger_after_delete_user`), so Django
-#    must not try to replicate cascade behaviour at the ORM layer.
+#    must not try to replicate cascade behaviour at the ORM layer. The one
+#    exception is `address` (PROTECT), where an app-level guard gives a clearer
+#    error than MySQL's NO ACTION constraint.
+# 4. `groups` and `user_permissions` are inherited from PermissionsMixin and
+#    need the Django-managed join tables `User_groups` and
+#    `User_user_permissions`, which do not exist in the legacy schema. Create
+#    them once with `python manage.py migrate --run-syncdb`; the 15 unmanaged
+#    legacy tables are skipped.
 # =============================================================================
 
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, UserManager as DjangoUserManager
+
+# 11/04 12:54 (Wed.) For the 'python manage.py createsuperuser' command to work automatically
+# auto-create a dummy address if one isn't provided. (non-null per schema)
+class CustomUserManager(DjangoUserManager):
+    """Custom manager that auto-creates an Address if one isn't provided."""
+    def _create_user(self, username, email, password, **extra_fields):
+        if not extra_fields.get('address'):
+            # 1. Create a placeholder address on the fly
+            address = Address.objects.create(
+                address_line_1="Update your address",
+                address_line_2="",
+                city="Charlottesville",
+                state="VA",
+                zip="22904",
+                country="USA"
+            )
+            extra_fields['address'] = address
+        
+        # 2. Fallback for phone number if missing
+        if not extra_fields.get('phone_number'):
+            extra_fields['phone_number'] = "000-000-0000"
+
+        return super()._create_user(username, email, password, **extra_fields)
 
 
 class Address(models.Model):
     address_id = models.AutoField(primary_key=True)
     address_line_1 = models.CharField(max_length=255)
-    address_line_2 = models.CharField(max_length=255)
+    address_line_2 = models.CharField(max_length=255, blank=True, default='')
     city = models.CharField(max_length=100)
     state = models.CharField(max_length=2)
     zip = models.CharField(max_length=10)
@@ -50,6 +82,9 @@ class User(AbstractUser):
     Maps to the pre-existing `User` table, inheriting from AbstractUser
     to serve as the primary authentication model.
     """
+    # 0. Auto-add an address if one isn't provided
+    objects = CustomUserManager()
+
     # 1. Override primary key to match legacy DB
     user_id = models.AutoField(primary_key=True)
 

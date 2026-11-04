@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h2>Sign in to UVA Books</h2>
+    <p class="text-muted">Buy and sell textbooks with fellow UVA students.</p>
+
+    <!-- Allauth tag that generates the "Sign in with Google" link -->
+    <a href="{% provider_login_url 'google' %}">
+        Continue with Google
+    </a>
+</div>
+
+{% endblock %}

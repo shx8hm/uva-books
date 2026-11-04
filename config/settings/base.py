@@ -54,7 +54,7 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
-    "allauth.socialaccount.providers.google",
+    "allauth.socialaccount.providers.google", # the Google provider
 ]
 
 # 11/03 Django Allauth (this SITE_ID is very important to get right across the Google Auth API!)
@@ -83,6 +83,23 @@ MIDDLEWARE = [
 # 11/03 Django Allauth + Google Auth
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
+
+# 11/03 Social account providers (google oauth)
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "SCOPE": ["profile", "email", "openid"],
+        "AUTH_PARAMS": {"access_type": "online"},
+        "APP": {
+            "client_id": env("GOOGLE_CLIENT_ID"),
+            "secret": env("GOOGLE_CLIENT_SECRET"),
+        },
+    }
+}
+
+# 11/04 
+# Code for a custom SocialAccountAdapter that auto-adds address_id and phone_number when the Google-OAuth auto-inserts a User record 
+SOCIALACCOUNT_ADAPTER = 'apps.accounts.adapters.CustomSocialAccountAdapter'
+
 
 
 ROOT_URLCONF = 'config.urls'
