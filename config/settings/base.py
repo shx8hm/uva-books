@@ -48,7 +48,24 @@ INSTALLED_APPS = [
     'apps.catalog.apps.CatalogConfig',
     'apps.marketplace.apps.MarketplaceConfig',
     'apps.messaging.apps.MessagingConfig',
+
+    # 11/03 Django Allauth + Google Auth
+    "django.contrib.sites",
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
 ]
+
+# 11/03 Django Allauth (this SITE_ID is very important to get right across the Google Auth API!)
+SITE_ID = 1
+
+# 11/03 Django Allauth (Google Auth)
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -58,7 +75,15 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
+    # 11/03 Django Allauth + Google Auth
+    "allauth.account.middleware.AccountMiddleware",
 ]
+
+# 11/03 Django Allauth + Google Auth
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/"
+
 
 ROOT_URLCONF = 'config.urls'
 

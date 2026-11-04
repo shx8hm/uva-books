@@ -47,27 +47,31 @@ class Address(models.Model):
 
 class User(AbstractUser):
     """
-    Maps to the pre-existing `User` table, but inherits from AbstractUser
-    so Django treats it as the primary authentication model.
+    Maps to the pre-existing `User` table, inheriting from AbstractUser
+    to serve as the primary authentication model.
     """
-    # 1. Override the default 'id' primary key to match your legacy DB
+    # 1. Override primary key to match legacy DB
     user_id = models.AutoField(primary_key=True)
 
-    # 2. Override fields where the legacy DB differs from Django's defaults
+    # 2. Override inherited fields to match legacy DB constraints
     username = models.CharField(unique=True, max_length=50)
-    email = models.CharField(unique=True, max_length=255, blank=False)
+    email = models.EmailField(unique=True, max_length=255, blank=False)
     first_name = models.CharField(max_length=50, blank=False)
     last_name = models.CharField(max_length=50, blank=False)
 
-    # 3. Your custom legacy fields
+    # 3. Custom legacy fields
     phone_number = models.CharField(max_length=15)
     address = models.ForeignKey(
         Address,
-        models.DO_NOTHING,
-        db_column='address_id', # Explicitly map to the DB column name
+        on_delete=models.PROTECT, # PROTECT (gives clear error message) is better than DO_NOTHING at the app level
+        db_column='address_id', 
         related_name='users',
     )
-    is_admin = models.BooleanField()
+    is_admin = models.BooleanField(default=False)
+
+    # 4. Tell Django how to handle superusers and logins
+    USERNAME_FIELD = "username"
+    REQUIRED_FIELDS = ["email", "phone_number"]
 
     class Meta:
         managed = False
