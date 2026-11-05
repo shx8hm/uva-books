@@ -16,3 +16,7 @@ DATABASES['default']['PORT'] = None
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
+
+# 5. Trust the X-Forwarded-Proto header from Cloud Run's proxy
+#   (fixes infinite rendering loop when visitng website (https://uva-books-817507673691.us-east1.run.app/) in production)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
