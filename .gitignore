@@ -222,6 +222,7 @@ __pycache__/
 staticfiles/
 *.sqlite3
 legacy_models_raw.py
+sa-key.json
 
 # Claude Code local settings and permissions
 .claude/

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Welcome to UVA Books!</h1>
+<p>You have successfully deployed to Google Cloud Run (i.e., it does what Heroku CD did) </p>
+{% if user.is_authenticated %}
+    <p>Logged in as: {{ user.email }}</p>
+{% else %}
+    <a href="{% url 'account_login' %}">Log In</a>
+{% endif %}
+
+{% endblock %}
