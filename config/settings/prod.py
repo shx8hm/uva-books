@@ -22,3 +22,26 @@ CSRF_COOKIE_SECURE = True
 # 5. Trust the X-Forwarded-Proto header from Cloud Run's proxy
 #   (fixes infinite rendering loop when visitng website (https://uva-books-817507673691.us-east1.run.app/) in production)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# 6. (11/05) - Tell Django to log OAuth-related exceptions
+# config/settings/prod.py
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'level': 'DEBUG',
+        },
+        'allauth': {
+            'handlers': ['console'],
+            'level': 'DEBUG',
+            'propagate': True,
+        },
+    },
+}
