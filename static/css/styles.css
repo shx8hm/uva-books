@@ -217,6 +217,12 @@ code, pre, kbd {
     box-shadow: 0 0 0 0.2rem var(--color-danger-ring);
 }
 
+/* 2.1.1 Select2 is initialized on the required material course selector.
+ *       Mirror the normal invalid border on the plugin-rendered control. */
+.select2-container--bootstrap-5 .select2-selection.is-invalid {
+    border-color: var(--color-danger);
+}
+
 .required-mark {
     color: var(--color-danger);
     margin-left: 0.15rem;

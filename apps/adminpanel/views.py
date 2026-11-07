@@ -1,18 +1,19 @@
 # =============================================================================
 # AI Citation
 # Description: Custom administration views for the dashboard, catalog CRUD,
-#              CatalogRequest review, user soft-delete/suspension and
-#              marketplace moderation.
+#              required CourseMaterial linking, CatalogRequest review,
+#              user soft-delete/suspension and marketplace moderation.
 # Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06;
-#                  updated 2026-11-07 for CatalogRequest and User.deleted_at.
-# Prompt Summary: "Phase 6 + follow-up: /manage/ dashboard, CatalogRequest
-#                  Approve/Reject, soft-deleted users, and moderation screens."
+#                  updated 2026-11-07 for CatalogRequest, User.deleted_at and
+#                  the required Material-to-Course link workflow.
+# Prompt Summary: "Phase 6 + follow-ups: /manage/ screens, CatalogRequest
+#                  review, soft-deleted users, and manual CourseMaterial sync."
 # =============================================================================
 
 from datetime import timedelta
 
 from django.contrib import messages
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -24,6 +25,7 @@ from apps.accounts.models import User
 from apps.catalog.models import (
     CatalogRequest,
     Course,
+    CourseMaterial,
     CourseName,
     Department,
     Material,
@@ -424,17 +426,44 @@ class MaterialListView(AdminRequiredMixin, ListView):
         return context
 
 
+def _sync_material_courses(material, courses):
+    """4a. Synchronize the CourseMaterial link rows for a material.
+
+    The link table is managed = False, so Django cannot infer this relation
+    from a ManyToManyField. The selected courses are created/reused and any
+    unchecked course links are removed. The caller wraps this in a transaction
+    with the Material/Book save so a failure cannot leave a half-linked row.
+    """
+    selected_course_ids = [course.pk for course in courses]
+
+    # 4a.1 Remove links the administrator unchecked.
+    CourseMaterial.objects.filter(material=material).exclude(
+        course_id__in=selected_course_ids
+    ).delete()
+
+    # 4a.2 Create missing links; existing pairs are left intact.
+    for course in courses:
+        CourseMaterial.objects.update_or_create(
+            course_id=course.pk,
+            material_id=material.pk,
+        )
+
+
 class MaterialCreateView(AdminRequiredMixin, AdminFormContextMixin, CreateView):
     model = Material
     form_class = MaterialForm
     template_name = "adminpanel/material_form.html"
     success_url = reverse_lazy("adminpanel:material_list")
     form_title = "New material"
-    form_subtitle = "Book materials also require title, ISBN and publication year."
+    form_subtitle = "Link the material to at least one course; Book materials also need title, ISBN and year."
     cancel_url_name = "adminpanel:material_list"
 
     def form_valid(self, form):
-        response = super().form_valid(form)
+        # 4b. Save the Material/Book first, then synchronize the link rows.
+        with transaction.atomic():
+            response = super().form_valid(form)
+            _sync_material_courses(self.object, form.cleaned_data["courses"])
+
         messages.success(
             self.request,
             f'Material "{material_label(self.object)}" was created.',
@@ -448,11 +477,15 @@ class MaterialUpdateView(AdminRequiredMixin, AdminFormContextMixin, UpdateView):
     template_name = "adminpanel/material_form.html"
     success_url = reverse_lazy("adminpanel:material_list")
     form_title = "Edit material"
-    form_subtitle = "Book details are stored in the child Book row."
+    form_subtitle = "Update the linked courses and the Book details stored in the child row."
     cancel_url_name = "adminpanel:material_list"
 
     def form_valid(self, form):
-        response = super().form_valid(form)
+        # 4c. The same transaction covers the update and the link diff.
+        with transaction.atomic():
+            response = super().form_valid(form)
+            _sync_material_courses(self.object, form.cleaned_data["courses"])
+
         messages.success(
             self.request,
             f'Material "{material_label(self.object)}" was updated.',

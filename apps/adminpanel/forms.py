@@ -1,11 +1,12 @@
 # =============================================================================
 # AI Citation
 # Description: Forms for the custom admin catalog management screens. The
-#              MaterialForm spans the Material parent and its optional Book
-#              child without ever altering the database schema.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
-# Prompt Summary: "Phase 6: List/Create/Edit/Delete forms for Course, CourseName,
-#                  Department and Material with validation and inline errors."
+#              MaterialForm spans the Material parent, its optional Book child
+#              and the required CourseMaterial link rows.
+# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06;
+#                  updated 2026-11-07 for the required course selector.
+# Prompt Summary: "Add a required, searchable Course multi-select to the admin
+#                  Material form without changing the managed=False schema."
 # =============================================================================
 
 from datetime import date
@@ -14,7 +15,14 @@ from django import forms
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import transaction
 
-from apps.catalog.models import Book, Course, CourseName, Department, Material
+from apps.catalog.models import (
+    Book,
+    Course,
+    CourseMaterial,
+    CourseName,
+    Department,
+    Material,
+)
 from apps.common.forms import BootstrapFormMixin
 
 
@@ -103,12 +111,24 @@ class DepartmentForm(BootstrapFormMixin, forms.ModelForm):
         return (self.cleaned_data.get("department_abbr") or "").strip().upper()
 
 
-class MaterialForm(BootstrapFormMixin, forms.ModelForm):
-    """4. Material is the parent entity; Book is an optional one-to-one child.
+class CourseChoiceField(forms.ModelMultipleChoiceField):
+    """4. Course select labelled with department, number and title."""
 
-    The form edits both rows in one transaction: `type`, `title`, `edition`,
-    `isbn` and `year_published`. Book-only fields are required only when the
-    material type is Book, and the type is immutable after creation.
+    def label_from_instance(self, course):
+        # 4.1 The default Course.__str__ is only "CS 1010"; admins need the title
+        #     to disambiguate more than one hundred catalog rows in Select2.
+        return (
+            f"{course.department.department_abbr} {course.course_number} "
+            f"— {course.course_name.course_name}"
+        )
+
+
+class MaterialForm(BootstrapFormMixin, forms.ModelForm):
+    """5. Material is the parent entity; Book is an optional one-to-one child.
+
+    The form edits the Material and Book rows; the view then synchronizes the
+    required CourseMaterial link rows. `courses` is deliberately a form-only
+    field: adding a ManyToManyField to Material would break managed = False.
     """
 
     title = forms.CharField(required=False, max_length=255, label="Book title")
@@ -120,6 +140,22 @@ class MaterialForm(BootstrapFormMixin, forms.ModelForm):
         max_value=date.today().year,
         label="Year published",
     )
+    courses = CourseChoiceField(
+        queryset=Course.objects.select_related(
+            "department", "course_name"
+        ).order_by("department__department_abbr", "course_number"),
+        required=True,
+        label="Required courses",
+        help_text="Select at least one course that requires this material.",
+        error_messages={
+            "required": "Select at least one course that requires this material.",
+        },
+        widget=forms.SelectMultiple(
+            attrs={
+                "data-placeholder": "Select at least one course",
+            }
+        ),
+    )
 
     class Meta:
         model = Material
@@ -129,7 +165,7 @@ class MaterialForm(BootstrapFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # 4.1 Populate the extra Book fields when editing an existing book.
+        # 5.1 Populate the extra Book fields when editing an existing book.
         if self.instance.pk:
             self.fields["type"].disabled = True
             self.fields["type"].help_text = "The material type cannot be changed after creation."
@@ -149,7 +185,16 @@ class MaterialForm(BootstrapFormMixin, forms.ModelForm):
                     }
                 )
 
-        # 4.2 Help text makes the Book-only requirement explicit before submit.
+        # 5.2 Pre-select the existing CourseMaterial links on edit. The view
+        #     synchronizes added/removed courses after the form saves.
+        if self.instance.pk and not self.is_bound:
+            self.initial["courses"] = list(
+                CourseMaterial.objects.filter(material=self.instance).values_list(
+                    "course_id", flat=True
+                )
+            )
+
+        # 5.3 Help text makes the Book-only requirement explicit before submit.
         self.fields["title"].help_text = "Required for Book materials."
         self.fields["isbn"].help_text = "13 digits. Required for Book materials."
         self.fields["year_published"].help_text = "Required for Book materials; cannot be in the future."
@@ -158,6 +203,17 @@ class MaterialForm(BootstrapFormMixin, forms.ModelForm):
         self.fields["title"].widget.attrs.update({"placeholder": "Introduction to Algorithms"})
         self.fields["edition"].widget.attrs.update({"placeholder": "3"})
         self.fields["year_published"].widget.attrs.update({"placeholder": str(date.today().year)})
+
+        # 5.4 Link the custom help/error text for screen readers and keep the
+        #     course selector immediately after the material type.
+        self.fields["courses"].widget.attrs.update(
+            {
+                "aria-describedby": "id_courses_help id_courses_error",
+            }
+        )
+        self.order_fields(
+            ["type", "courses", "title", "edition", "isbn", "year_published"]
+        )
 
     def clean(self):
         cleaned_data = super().clean()
