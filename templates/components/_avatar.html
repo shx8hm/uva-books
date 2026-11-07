@@ -1,0 +1,9 @@
+<!--
+  AI Citation
+  Description: Initials avatar shared by the sidebar, profile page and admin tables.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 1: reusable avatar component for user identity across the app."
+-->
+<span class="avatar {{ avatar_class|default:'' }}" aria-hidden="true">
+    {% if account.first_name or account.last_name %}{{ account.first_name|first|upper }}{{ account.last_name|first|upper }}{% else %}{{ account.username|first|upper }}{% endif %}
+</span>

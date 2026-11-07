@@ -1,0 +1,24 @@
+<!--
+  AI Citation
+  Description: Logout confirmation modal opened from the sidebar footer.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "IAM mockups require a centered logout confirmation modal with Cancel and Logout actions."
+-->
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center">
+            <div class="modal-body p-4">
+                <span class="modal-icon modal-icon--danger" aria-hidden="true"><i class="bi bi-box-arrow-right"></i></span>
+                <h2 class="fs-5 mb-2" id="logoutModalTitle">Log out of UVA Books?</h2>
+                <p class="text-muted small mb-0">You will need to sign in again to buy or sell textbooks.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'account_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Log out</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

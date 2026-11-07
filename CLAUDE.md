@@ -4,8 +4,33 @@
 - **Project:** UVA Books - A non-commercial, secondhand textbook marketplace for UVA students.
 - **Tech Stack:** Django 5 (Python), MySQL hosted on Google Cloud Platform (GCP).
 - **Roles:** `User` (buyers/sellers) and `Admin` (catalog managers/moderators).
-- **Database State:** The MySQL DB is already initialized and pre-loaded on GCP. The schema includes: `Address`, `User`, `Message`, `Author`, `Material`, `Book`, `Listing`, `Cart`, `Transaction`, `Department`, `CourseName`, `Course`, `CartListing`, `CourseMaterial`, `AuthorBook`.
+- **Database State:** The MySQL DB is already initialized and pre-loaded on GCP. The legacy schema includes: `Address`, `User`, `Message`, `Author`, `Material`, `Book`, `Listing`, `Cart`, `Transaction`, `Department`, `CourseName`, `Course`, `CartListing`, `CourseMaterial`, `AuthorBook`. The approved post-Milestone-2 extension `CatalogRequest` is also present (see 1.1).
 - **Advanced SQL:** The DB utilizes triggers (e.g., `trigger_after_delete_user`) and a stored procedure (`checkout_cart`). 
+
+### 1.1 Approved Schema Extensions (applied 2026-11-07)
+These decisions are contractual. The DDL execution record is in `revisions.md`; do not re-run it.
+
+1. **`CatalogRequest` table:** Users can request a material/course that is missing from the catalog.
+   - Model: `apps.catalog.models.CatalogRequest`, `managed = False`, `db_table = 'CatalogRequest'`.
+   - The reviewer FK is mapped with `db_column='reviewed_by'` because the applied DDL column is `reviewed_by`, not Django's default `reviewed_by_id`.
+   - Statuses: `Pending` (default), `Approved`, `Rejected`.
+   - Requester submission: `/catalog/requests/new/` (`CatalogRequestCreateView`). `requester` always comes from the session.
+   - Admin review: `/manage/catalog-requests/` and the dashboard widget. Approve/Reject set `status`, `reviewed_at`, and `reviewed_by`; only pending rows may be reviewed.
+   - Never let a requester set or change the review fields from the browser.
+
+2. **User soft delete:** `User.deleted_at` is a nullable DATETIME added to the legacy `User` table.
+   - **Never call `user.delete()`** for account deletion. Set `deleted_at = timezone.now()` and `is_active = False`, then save `update_fields=['deleted_at', 'is_active']`.
+   - This preserves listing, transaction and message foreign keys.
+   - Django's `ModelBackend` rejects `is_active=False`; `CustomSocialAccountAdapter.pre_social_login` also rejects inactive or soft-deleted Google accounts.
+   - Admin user management must show **Deleted** (`deleted_at` set) separately from **Suspended** (`is_active=False`, no `deleted_at`), and must not reactivate a deleted account.
+   - `User.objects` intentionally returns all rows for administration. Public/marketplace queries must use `User.objects.active()` (excludes inactive + deleted) or `User.objects.deleted()` when auditing.
+
+3. **CourseMaterial cascade:** `CourseMaterial_ibfk_1` now uses `ON DELETE CASCADE`.
+   - Do **not** manually delete `CourseMaterial` rows in Python before deleting a `Course`; MySQL performs the cascade.
+   - `trigger_after_delete_course` still removes an orphaned `CourseName`.
+   - `CourseDeleteView` deliberately calls only `self.object.delete()`.
+
+All legacy mappings remain `managed = False`; these schema extensions do not change that rule.
 
 ## 2. Core Directives & Output Rules
 

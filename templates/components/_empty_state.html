@@ -1,0 +1,16 @@
+<!--
+  AI Citation
+  Description: Friendly empty state used by tables and lists instead of broken or blank surfaces.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "If a cart is empty or there are no listings, show a friendly message instead of a broken table."
+-->
+<div class="empty-state">
+    <span class="empty-state__icon" aria-hidden="true"><i class="bi {{ empty_icon|default:'bi-inbox' }}"></i></span>
+    <h2 class="empty-state__title">{{ empty_title|default:"Nothing here yet" }}</h2>
+    <p class="empty-state__text">{{ empty_text|default:"There is nothing to show right now." }}</p>
+    {% if empty_action_url %}
+    <a class="btn btn-primary mt-3" href="{{ empty_action_url }}">
+        {% if empty_action_icon %}<i class="bi {{ empty_action_icon }}"></i>{% endif %}{{ empty_action_label }}
+    </a>
+    {% endif %}
+</div>

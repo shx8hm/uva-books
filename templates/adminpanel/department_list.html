@@ -1,0 +1,96 @@
+<!--
+  AI Citation
+  Description: Department lookup management table with search and modal deletion.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 6: Department List/Create/Edit/Delete management."
+-->
+{% extends "adminpanel/base_admin.html" %}
+
+{% block title %}Manage Departments | UVA Books{% endblock %}
+{% block page_title %}Departments{% endblock %}
+
+{% block admin_content %}
+{% url 'adminpanel:department_create' as create_url %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Departments</h1>
+        <p class="page-header__subtitle">{{ page_obj.paginator.count }} department{{ page_obj.paginator.count|pluralize }} available for courses.</p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-outline-secondary" href="{% url 'adminpanel:course_list' %}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to courses
+        </a>
+        <a class="btn btn-primary" href="{{ create_url }}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>New department
+        </a>
+    </div>
+</div>
+
+<form method="get" class="app-card filter-bar mb-3" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-8">
+            <label class="form-label" for="departmentSearch">Search</label>
+            <input type="search" class="form-control" id="departmentSearch" name="q"
+                   value="{{ search_query }}" placeholder="Department name or abbreviation">
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">
+                <i class="bi bi-funnel" aria-hidden="true"></i>Search
+            </button>
+            <a class="btn btn-outline-secondary" href="{% url 'adminpanel:department_list' %}">Reset</a>
+        </div>
+    </div>
+</form>
+
+{% if departments %}
+<div class="app-card app-card--table">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Abbreviation</th>
+                    <th scope="col">Department name</th>
+                    <th scope="col">Courses</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for department in departments %}
+                <tr>
+                    <td><span class="course-badge">{{ department.department_abbr }}</span></td>
+                    <td class="fw-semibold">{{ department.department_name }}</td>
+                    <td>
+                        {% if department.course_count %}
+                        <span class="status-pill status-pill--neutral">{{ department.course_count }} course{{ department.course_count|pluralize }}</span>
+                        {% else %}
+                        <span class="text-muted small">None</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'adminpanel:department_update' department.pk %}"
+                           aria-label="Edit {{ department.department_abbr }}">
+                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-admin-confirm
+                                data-action="{% url 'adminpanel:department_delete' department.pk %}"
+                                data-title="Delete department"
+                                data-message="Delete {{ department.department_abbr }}? Courses still assigned to it must be moved first."
+                                data-confirm-label="Delete"
+                                aria-label="Delete {{ department.department_abbr }}">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "components/_pagination.html" %}
+{% else %}
+<div class="app-card">
+    {% include "components/_empty_state.html" with empty_icon="bi-building" empty_title="No departments found" empty_text="Add a department before creating courses in it." empty_action_url=create_url empty_action_label="New department" empty_action_icon="bi-plus-lg" %}
+</div>
+{% endif %}
+{% endblock %}

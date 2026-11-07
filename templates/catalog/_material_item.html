@@ -1,0 +1,31 @@
+<!--
+  AI Citation
+  Description: One required-material list item with thumbnail, title, authors and ISBN.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07.
+  Prompt Summary: "Phase 3: modular material item for the Required Materials tab."
+-->
+<li class="list-group-item d-flex align-items-center gap-3 py-3">
+    <span class="table-thumb" aria-hidden="true">
+        <i class="bi {% if material.book %}bi-book{% else %}bi-box{% endif %}"></i>
+    </span>
+
+    <div class="flex-grow-1 min-w-0">
+        <div class="fw-semibold">{% include "components/_material_label.html" with material=material %}</div>
+
+        <div class="text-muted small">
+            {% if material.book %}
+                {% for author_book in material.book.author_books.all %}
+                {{ author_book.author }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                Author not listed
+                {% endfor %}
+            {% else %}
+            Non-book material
+            {% endif %}
+        </div>
+
+        {% if material.book %}
+        <div class="text-muted small">ISBN {{ material.book.isbn }}</div>
+        {% endif %}
+    </div>
+</li>

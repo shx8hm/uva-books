@@ -1,0 +1,30 @@
+<!--
+  AI Citation
+  Description: Single reusable confirmation modal shell for admin POST actions.
+               JavaScript only fills the title, message, action URL and button label.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 6: use a template-based modal shell with scoped listeners and clean state on close."
+-->
+<div class="modal fade" id="{{ modal_id|default:'adminConfirmModal' }}" tabindex="-1"
+     aria-labelledby="{{ modal_id|default:'adminConfirmModal' }}Title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="{{ modal_id|default:'adminConfirmModal' }}Title" data-confirm-title>{{ modal_title|default:"Confirm action" }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0" data-confirm-text>{{ modal_body|default:"Are you sure you want to continue?" }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="#" data-confirm-form>
+                    {% csrf_token %}
+                    <button type="submit" class="btn {{ modal_confirm_class|default:'btn-danger' }}" data-confirm-submit>
+                        {{ modal_confirm_label|default:"Confirm" }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

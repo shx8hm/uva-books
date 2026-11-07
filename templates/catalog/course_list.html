@@ -1,0 +1,87 @@
+<!--
+  AI Citation
+  Description: Public course catalog with search, department filter, 20-per-page
+               pagination, filtered CSV export and modular course rows.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07.
+  Prompt Summary: "Phase 3: /catalog/courses/ table with retained filters,
+                  Download CSV button and friendly empty state."
+-->
+{% extends "base.html" %}
+
+{% block title %}Course Catalog | UVA Books{% endblock %}
+{% block page_title %}Course Catalog{% endblock %}
+
+{% block content %}
+{% url 'catalog:course_list' as catalog_url %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Course catalog</h1>
+        <p class="page-header__subtitle">
+            {{ page_obj.paginator.count }} course{{ page_obj.paginator.count|pluralize }} across the UVA catalog.
+        </p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-outline-secondary" href="{% url 'catalog:course_list_csv' %}{% querystring %}">
+            <i class="bi bi-download" aria-hidden="true"></i>Download CSV
+        </a>
+        <a class="btn btn-primary" href="{% url 'catalog:catalog_request_create' %}">
+            <i class="bi bi-plus-circle" aria-hidden="true"></i>Request a material
+        </a>
+    </div>
+</div>
+
+<form method="get" class="app-card filter-bar mb-3" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="courseSearch">Search</label>
+            <input type="search" class="form-control" id="courseSearch" name="q"
+                   value="{{ search_query }}" placeholder="Course name or number">
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label" for="courseDepartment">Department</label>
+            <select class="form-select" id="courseDepartment" name="dept">
+                <option value="">All departments</option>
+                {% for department in departments %}
+                <option value="{{ department.pk }}" {% if selected_department == department.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ department.department_abbr }} &mdash; {{ department.department_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">
+                <i class="bi bi-funnel" aria-hidden="true"></i>Apply
+            </button>
+            <a class="btn btn-outline-secondary" href="{{ catalog_url }}">Reset</a>
+        </div>
+    </div>
+</form>
+
+{% if courses %}
+<div class="app-card app-card--table">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Course</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Credits</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                {% include "catalog/_course_row.html" with course=course %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "components/_pagination.html" %}
+{% else %}
+<div class="app-card">
+    {% include "components/_empty_state.html" with empty_icon="bi-journal-x" empty_title="No courses found" empty_text="Try a different search or department, or clear the filters." empty_action_url=catalog_url empty_action_label="Clear filters" %}
+</div>
+{% endif %}
+{% endblock %}

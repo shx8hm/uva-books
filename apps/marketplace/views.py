@@ -1,11 +1,20 @@
+# =============================================================================
+# AI Citation
+# Description: Marketplace views. The homepage now renders inside the global
+#              public shell; Phase 4 replaces the remaining placeholders.
+# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+# Prompt Summary: "Phase 1: make the landing page use the centralized shell while keeping Phase 4 placeholders."
+# =============================================================================
+
 from django.shortcuts import render
 from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
 
 # 1. 11/4 Temporary homepage view
 def home(request):
-    # minimal view for testing deployment
-    return render(request, 'marketplace/home.html')
+    # 1. Public landing page: base.html renders the signed-out public shell
+    #    when this flag is present. Phase 4 replaces this with the listing grid.
+    return render(request, 'marketplace/home.html', {'public_page': True})
 
 @login_required
 def my_listings(request):

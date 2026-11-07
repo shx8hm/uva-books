@@ -1,0 +1,20 @@
+<!--
+  AI Citation
+  Description: Shared shell for every /manage/ screen. Adds the admin
+               confirmation modal and the admin.js controller to base.html.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 6: all custom admin pages must share one modal-based moderation workflow."
+-->
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_js %}
+{{ block.super }}
+<script src="{% static 'js/admin.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+{% block admin_content %}{% endblock %}
+
+{% include "components/_confirm_modal.html" with modal_id="adminConfirmModal" modal_title="Confirm action" modal_body="Are you sure you want to continue?" modal_confirm_label="Confirm" modal_confirm_class="btn-danger" %}
+{% endblock %}

@@ -1,15 +1,53 @@
+<!--
+  AI Citation
+  Description: Centered sign-in card with Google OAuth, allauth username/password
+               fallback, inline errors and a forgot-password link.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "IAM mockups: centered white card, Google OAuth button with logo, standard inputs and placeholders."
+-->
 {% extends "base.html" %}
 {% load socialaccount %}
 
+{% block title %}Sign in | UVA Books{% endblock %}
+
 {% block content %}
-<div class="text-center mt-5">
-    <h2>Sign in to UVA Books</h2>
-    <p class="text-muted">Buy and sell textbooks with fellow UVA students.</p>
+<div class="auth-card">
+    {% include "components/_brand.html" with brand_class="brand--auth" %}
 
-    <!-- Allauth tag that generates the "Sign in with Google" link -->
-    <a href="{% provider_login_url 'google' %}">
-        Continue with Google
+    <h1 class="auth-card__title">Welcome back</h1>
+    <p class="auth-card__subtitle">Buy and sell textbooks with fellow UVA students.</p>
+
+    <!-- 1. Google is the primary onboarding path; new users are created with
+            the legacy address and phone placeholders by the social adapter. -->
+    <a class="btn btn-google w-100" href="{% provider_login_url 'google' %}">
+        <i class="bi bi-google" aria-hidden="true"></i>Continue with Google
     </a>
-</div>
 
+    <div class="auth-divider"><span>or sign in with your username</span></div>
+
+    {% include "components/_form_errors.html" with form=form %}
+
+    <form method="post" action="{% url 'account_login' %}" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+        {% include "components/_form_field.html" with field=field %}
+        {% endfor %}
+
+        {% if redirect_field_value %}
+        <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+        {% endif %}
+
+        <div class="d-flex justify-content-end mb-3">
+            <a class="small" href="{% url 'account_reset_password' %}">Forgot your password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Sign in</button>
+    </form>
+
+    <p class="auth-footnote">
+        New to UVA Books?
+        <a href="{% provider_login_url 'google' %}">Create an account with Google</a>
+    </p>
+</div>
 {% endblock %}

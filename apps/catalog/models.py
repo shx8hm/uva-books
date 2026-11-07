@@ -1,4 +1,13 @@
 # =============================================================================
+# AI Citation
+# Description: Unmanaged ORM mappings for the catalog tables, including the
+#              approved CatalogRequest table added on 2026-11-07.
+# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07.
+# Prompt Summary: "Add the approved CatalogRequest model with managed=False and
+#                  db_table='CatalogRequest' without changing any legacy table."
+# =============================================================================
+
+# =============================================================================
 # apps/catalog/models.py
 # Created/updated: 2026-11-02
 #
@@ -18,6 +27,9 @@
 # 3. `AuthorBook` and `CourseMaterial` are pure join tables. Their composite
 #    primary keys use Django 5.2's CompositePrimaryKey, and each ForeignKey
 #    carries a related_name because both sides of the join are reverse-accessed.
+# 4. `CatalogRequest` was approved and applied on 2026-11-07. It stores
+#    user-submitted requests for materials that are not yet in the catalog.
+#    It is also unmanaged; the DDL is documented in revisions.md.
 # =============================================================================
 
 from django.db import models
@@ -175,3 +187,50 @@ class CourseMaterial(models.Model):
 
     def __str__(self):
         return f'{self.course} - {self.material}'
+
+
+class CatalogRequest(models.Model):
+    """A user's request that a new material be added to the catalog.
+
+    Approved DDL (applied 2026-11-07). Admins review pending rows and stamp
+    `reviewed_at` / `reviewed_by`; the row is never hard-deleted so the request
+    history stays available for reporting.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = 'Pending', 'Pending'
+        APPROVED = 'Approved', 'Approved'
+        REJECTED = 'Rejected', 'Rejected'
+
+    request_id = models.AutoField(primary_key=True)
+    requester = models.ForeignKey(
+        'accounts.User',
+        models.DO_NOTHING,
+        related_name='catalog_requests',
+    )
+    title = models.CharField(max_length=255)
+    isbn = models.CharField(max_length=13, blank=True, null=True)
+    note = models.TextField(blank=True, null=True)
+    status = models.CharField(
+        max_length=8,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(blank=True, null=True)
+    reviewed_by = models.ForeignKey(
+        'accounts.User',
+        models.DO_NOTHING,
+        db_column='reviewed_by',
+        related_name='reviewed_catalog_requests',
+        blank=True,
+        null=True,
+    )
+
+    class Meta:
+        managed = False
+        db_table = 'CatalogRequest'
+
+    def __str__(self):
+        # 1. The title is what admins scan in the dashboard and moderation list.
+        return f'{self.title} ({self.get_status_display()})'

@@ -1,0 +1,44 @@
+<!--
+  AI Citation
+  Description: Pagination control that preserves the active GET filters via Django's querystring tag.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Add pagination to the Course Catalog and Browse Listings pages while keeping filters active."
+-->
+{% if is_paginated %}
+<nav class="mt-4" aria-label="Pagination">
+    <ul class="pagination justify-content-center mb-0">
+        <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+            {% if page_obj.has_previous %}
+            <a class="page-link" href="{% querystring page=page_obj.previous_page_number %}" aria-label="Previous page">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+            {% else %}
+            <span class="page-link" aria-hidden="true">&laquo;</span>
+            {% endif %}
+        </li>
+
+        {% for number in paginator.page_range %}
+        <li class="page-item {% if number == page_obj.number %}active{% endif %}">
+            {% if number == page_obj.number %}
+            <span class="page-link" aria-current="page">{{ number }}</span>
+            {% else %}
+            <a class="page-link" href="{% querystring page=number %}">{{ number }}</a>
+            {% endif %}
+        </li>
+        {% endfor %}
+
+        <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+            {% if page_obj.has_next %}
+            <a class="page-link" href="{% querystring page=page_obj.next_page_number %}" aria-label="Next page">
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+            {% else %}
+            <span class="page-link" aria-hidden="true">&raquo;</span>
+            {% endif %}
+        </li>
+    </ul>
+    <p class="text-center text-muted small mt-2 mb-0">
+        Showing {{ page_obj.start_index }}&ndash;{{ page_obj.end_index }} of {{ paginator.count }}
+    </p>
+</nav>
+{% endif %}

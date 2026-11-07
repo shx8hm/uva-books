@@ -1,0 +1,98 @@
+<!--
+  AI Citation
+  Description: Course-name lookup management table with search and modal deletion.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 6: CourseName List/Create/Edit/Delete management."
+-->
+{% extends "adminpanel/base_admin.html" %}
+
+{% block title %}Manage Course Names | UVA Books{% endblock %}
+{% block page_title %}Course Names{% endblock %}
+
+{% block admin_content %}
+{% url 'adminpanel:coursename_create' as create_url %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Course names</h1>
+        <p class="page-header__subtitle">{{ page_obj.paginator.count }} shared course title{{ page_obj.paginator.count|pluralize }} in the catalog.</p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-outline-secondary" href="{% url 'adminpanel:course_list' %}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to courses
+        </a>
+        <a class="btn btn-primary" href="{{ create_url }}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>New course name
+        </a>
+    </div>
+</div>
+
+<form method="get" class="app-card filter-bar mb-3" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-8">
+            <label class="form-label" for="courseNameSearch">Search</label>
+            <input type="search" class="form-control" id="courseNameSearch" name="q"
+                   value="{{ search_query }}" placeholder="Course title or description">
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">
+                <i class="bi bi-funnel" aria-hidden="true"></i>Search
+            </button>
+            <a class="btn btn-outline-secondary" href="{% url 'adminpanel:coursename_list' %}">Reset</a>
+        </div>
+    </div>
+</form>
+
+{% if course_names %}
+<div class="app-card app-card--table">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Course name</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Credits</th>
+                    <th scope="col">Courses</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course_name in course_names %}
+                <tr>
+                    <td class="fw-semibold">{{ course_name.course_name }}</td>
+                    <td class="text-muted small">{{ course_name.description|default:"No description"|truncatechars:70 }}</td>
+                    <td>{{ course_name.credits }}</td>
+                    <td>
+                        {% if course_name.course_count %}
+                        <span class="status-pill status-pill--neutral">{{ course_name.course_count }} course{{ course_name.course_count|pluralize }}</span>
+                        {% else %}
+                        <span class="text-muted small">None</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'adminpanel:coursename_update' course_name.pk %}"
+                           aria-label="Edit {{ course_name.course_name }}">
+                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-admin-confirm
+                                data-action="{% url 'adminpanel:coursename_delete' course_name.pk %}"
+                                data-title="Delete course name"
+                                data-message="Delete {{ course_name.course_name }}? Courses using it must be reassigned first."
+                                data-confirm-label="Delete"
+                                aria-label="Delete {{ course_name.course_name }}">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "components/_pagination.html" %}
+{% else %}
+<div class="app-card">
+    {% include "components/_empty_state.html" with empty_icon="bi-journal-x" empty_title="No course names found" empty_text="Create the shared title and credit information before adding courses." empty_action_url=create_url empty_action_label="New course name" empty_action_icon="bi-plus-lg" %}
+</div>
+{% endif %}
+{% endblock %}

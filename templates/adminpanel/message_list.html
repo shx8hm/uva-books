@@ -1,0 +1,110 @@
+<!--
+  AI Citation
+  Description: Message moderation table with soft remove/restore actions and a
+               visibility filter.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 6: moderation table for Messages with Remove/Restore actions."
+-->
+{% extends "adminpanel/base_admin.html" %}
+
+{% block title %}Moderate Messages | UVA Books{% endblock %}
+{% block page_title %}Moderate Messages{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Messages</h1>
+        <p class="page-header__subtitle">{{ page_obj.paginator.count }} message{{ page_obj.paginator.count|pluralize }} retained for moderation.</p>
+    </div>
+</div>
+
+<form method="get" class="app-card filter-bar mb-3" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-5">
+            <label class="form-label" for="messageSearch">Search</label>
+            <input type="search" class="form-control" id="messageSearch" name="q"
+                   value="{{ search_query }}" placeholder="Message text, sender or receiver">
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label" for="messageVisibility">Visibility</label>
+            <select class="form-select" id="messageVisibility" name="visibility">
+                <option value="">All messages</option>
+                <option value="visible" {% if selected_visibility == "visible" %}selected{% endif %}>Visible</option>
+                <option value="removed" {% if selected_visibility == "removed" %}selected{% endif %}>Removed</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">
+                <i class="bi bi-funnel" aria-hidden="true"></i>Apply filters
+            </button>
+            <a class="btn btn-outline-secondary" href="{% url 'adminpanel:message_list' %}">Reset</a>
+        </div>
+    </div>
+</form>
+
+{% if messages_list %}
+<div class="app-card app-card--table">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Message</th>
+                    <th scope="col">From</th>
+                    <th scope="col">To</th>
+                    <th scope="col">Sent</th>
+                    <th scope="col">Visibility</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for message in messages_list %}
+                <tr>
+                    <td>
+                        <div class="small">{{ message.content|truncatechars:90 }}</div>
+                        <div class="text-muted small">#{{ message.pk }}</div>
+                    </td>
+                    <td class="small">{{ message.sender.get_full_name|default:message.sender.username }}</td>
+                    <td class="small">{{ message.receiver.get_full_name|default:message.receiver.username }}</td>
+                    <td class="small text-muted">{{ message.timestamp|date:"M j, Y, g:i a" }}</td>
+                    <td>
+                        {% if message.is_deleted %}
+                        {% include "components/_status_badge.html" with label="Removed" tone="danger" %}
+                        {% else %}
+                        {% include "components/_status_badge.html" with label="Visible" tone="success" %}
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        {% if message.is_deleted %}
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-admin-confirm
+                                data-action="{% url 'adminpanel:message_toggle_removed' message.pk %}"
+                                data-title="Restore message"
+                                data-message="Restore message #{{ message.pk }}? It will be visible to both participants again."
+                                data-confirm-label="Restore"
+                                data-confirm-class="btn-primary"
+                                aria-label="Restore message #{{ message.pk }}">
+                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                        </button>
+                        {% else %}
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-admin-confirm
+                                data-action="{% url 'adminpanel:message_toggle_removed' message.pk %}"
+                                data-title="Remove message"
+                                data-message="Remove message #{{ message.pk }}? It stays in the database but is hidden from both inboxes."
+                                data-confirm-label="Remove"
+                                aria-label="Remove message #{{ message.pk }}">
+                            <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "components/_pagination.html" %}
+{% else %}
+<div class="app-card">
+    {% include "components/_empty_state.html" with empty_icon="bi-chat-square-text" empty_title="No messages found" empty_text="Try a different search or visibility filter." %}
+</div>
+{% endif %}
+{% endblock %}

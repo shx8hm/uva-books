@@ -1,0 +1,109 @@
+<!--
+  AI Citation
+  Description: Listing moderation table with derived status pills, search,
+               condition filter and modal-confirmed removal.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 6: moderation table for Listings with View and Delete actions."
+-->
+{% extends "adminpanel/base_admin.html" %}
+
+{% block title %}Moderate Listings | UVA Books{% endblock %}
+{% block page_title %}Moderate Listings{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Listings</h1>
+        <p class="page-header__subtitle">{{ page_obj.paginator.count }} listing{{ page_obj.paginator.count|pluralize }} in the marketplace.</p>
+    </div>
+</div>
+
+<form method="get" class="app-card filter-bar mb-3" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-5">
+            <label class="form-label" for="listingSearch">Search</label>
+            <input type="search" class="form-control" id="listingSearch" name="q"
+                   value="{{ search_query }}" placeholder="Book title, seller name or email">
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label" for="listingCondition">Condition</label>
+            <select class="form-select" id="listingCondition" name="condition">
+                <option value="">All conditions</option>
+                {% for value, label in conditions %}
+                <option value="{{ value }}" {% if selected_condition == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">
+                <i class="bi bi-funnel" aria-hidden="true"></i>Apply filters
+            </button>
+            <a class="btn btn-outline-secondary" href="{% url 'adminpanel:listing_list' %}">Reset</a>
+        </div>
+    </div>
+</form>
+
+{% if listings %}
+<div class="app-card app-card--table">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Book</th>
+                    <th scope="col">Seller</th>
+                    <th scope="col">Price</th>
+                    <th scope="col">Qty</th>
+                    <th scope="col">Condition</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Posted</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for listing in listings %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="table-thumb" aria-hidden="true"><i class="bi bi-book"></i></span>
+                            <div>
+                                <div class="fw-semibold">{% include "components/_material_label.html" with material=listing.material %}</div>
+                                <div class="text-muted small">#{{ listing.pk }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="small">
+                        <div>{{ listing.seller.get_full_name|default:listing.seller.username }}</div>
+                        <div class="text-muted">{{ listing.seller.email }}</div>
+                    </td>
+                    <td class="price-text">${{ listing.unit_price }}</td>
+                    <td>{{ listing.quantity }}</td>
+                    <td><span class="course-badge">{{ listing.get_listing_condition_display }}</span></td>
+                    <td>{% include "components/_status_badge.html" with label=listing.status_label tone=listing.status_tone %}</td>
+                    <td class="small text-muted">{{ listing.listing_date|date:"M j, Y" }}</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'marketplace:listing_detail' listing.pk %}"
+                           aria-label="View listing #{{ listing.pk }}">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-admin-confirm
+                                data-action="{% url 'adminpanel:listing_delete' listing.pk %}"
+                                data-title="Delete listing"
+                                data-message="Delete listing #{{ listing.pk }}? This cannot be undone."
+                                data-confirm-label="Delete"
+                                aria-label="Delete listing #{{ listing.pk }}">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "components/_pagination.html" %}
+{% else %}
+<div class="app-card">
+    {% include "components/_empty_state.html" with empty_icon="bi-tags" empty_title="No listings found" empty_text="Try a different search or condition filter." %}
+</div>
+{% endif %}
+{% endblock %}

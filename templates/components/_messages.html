@@ -1,0 +1,16 @@
+<!--
+  AI Citation
+  Description: Renders Django messages framework output as dismissible Bootstrap alerts.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Use Django's messages framework to show success/error feedback after actions."
+-->
+{% if messages %}
+<div class="toast-stack" role="status" aria-live="polite">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} app-alert alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss message"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

@@ -1,0 +1,103 @@
+<!--
+  AI Citation
+  Description: Course detail header plus Required Materials and Available
+               Listings tabs, built from the existing Material/Book/Listing data.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07.
+  Prompt Summary: "Phase 3: course detail with table/list partials, condition
+                  pills, seller identity and Bootstrap tabs."
+-->
+{% extends "base.html" %}
+
+{% block title %}{{ course.course_name.course_name }} | UVA Books{% endblock %}
+{% block page_title %}{{ course.department.department_abbr }} {{ course.course_number }}{% endblock %}
+
+{% block content %}
+{% url 'catalog:catalog_request_create' as request_material_url %}
+
+<div class="page-header">
+    <div class="min-w-0">
+        <span class="course-badge">{{ course.department.department_abbr }} {{ course.course_number }}</span>
+        <h1 class="page-header__title mt-2">{{ course.course_name.course_name }}</h1>
+        <p class="page-header__subtitle">
+            {{ course.course_name.description|default:"No description is available for this course." }}
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <span class="status-pill status-pill--neutral">{{ course.course_name.credits }} credits</span>
+            <span class="status-pill status-pill--info">{{ course.department.department_name }}</span>
+        </div>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-outline-secondary" href="{% url 'catalog:course_list' %}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>Course catalog
+        </a>
+        <a class="btn btn-primary" href="{{ request_material_url }}">
+            <i class="bi bi-plus-circle" aria-hidden="true"></i>Request a material
+        </a>
+    </div>
+</div>
+
+<ul class="nav nav-tabs mt-4" id="courseTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="materials-tab" data-bs-toggle="tab"
+                data-bs-target="#materials-pane" type="button" role="tab"
+                aria-controls="materials-pane" aria-selected="true">
+            Required Materials ({{ materials|length }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="listings-tab" data-bs-toggle="tab"
+                data-bs-target="#listings-pane" type="button" role="tab"
+                aria-controls="listings-pane" aria-selected="false">
+            Available Listings ({{ listings|length }})
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content mt-3" id="courseTabsContent">
+    <div class="tab-pane fade show active" id="materials-pane" role="tabpanel"
+         aria-labelledby="materials-tab" tabindex="0">
+        {% if materials %}
+        <div class="app-card">
+            <ul class="list-group list-group-flush">
+                {% for material in materials %}
+                {% include "catalog/_material_item.html" with material=material %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% else %}
+        <div class="app-card">
+            {% include "components/_empty_state.html" with empty_icon="bi-journal-x" empty_title="No required materials listed" empty_text="This course has no materials linked yet. Request one and an administrator can add it." empty_action_url=request_material_url empty_action_label="Request a material" empty_action_icon="bi-plus-circle" %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="tab-pane fade" id="listings-pane" role="tabpanel"
+         aria-labelledby="listings-tab" tabindex="0">
+        {% if listings %}
+        <div class="app-card app-card--table">
+            <div class="table-responsive">
+                <table class="table app-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Book</th>
+                            <th scope="col">Condition</th>
+                            <th scope="col">Price</th>
+                            <th scope="col">Seller</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for listing in listings %}
+                        {% include "catalog/_listing_row.html" with listing=listing %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="app-card">
+            {% include "components/_empty_state.html" with empty_icon="bi-bag-x" empty_title="No available listings" empty_text="No seller currently has one of these materials in stock. Check back soon or request the material." empty_action_url=request_material_url empty_action_label="Request a material" empty_action_icon="bi-plus-circle" %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

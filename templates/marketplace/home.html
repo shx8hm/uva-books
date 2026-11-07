@@ -1,13 +1,46 @@
+<!--
+  AI Citation
+  Description: Public landing page for UVA Books. Phase 4 replaces the hero with
+               the browseable listing grid; the public shell remains unchanged.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 1: make the signed-out landing page use the global shell and public top bar."
+-->
 {% extends "base.html" %}
 
+{% block title %}UVA Books | Student Textbook Marketplace{% endblock %}
+
 {% block content %}
-
-<h1>Welcome to UVA Books!</h1>
-<p>You have successfully deployed to Google Cloud Run (i.e., it does what Heroku CD did) </p>
-{% if user.is_authenticated %}
-    <p>Logged in as: {{ user.email }}</p>
-{% else %}
-    <a href="{% url 'account_login' %}">Log In</a>
-{% endif %}
-
+<section class="hero">
+    <div class="hero__content">
+        <span class="status-pill status-pill--warning">Built for UVA students</span>
+        <h1>Textbooks, passed from one Hoo to the next.</h1>
+        <p>
+            Buy and sell secondhand course materials without the bookstore markup.
+            Browse by course, compare condition, and message the seller directly.
+        </p>
+        <div class="hero__actions">
+            {% if user.is_authenticated %}
+            <a class="btn btn-primary" href="{% url 'marketplace:my_listings' %}">
+                <i class="bi bi-tags" aria-hidden="true"></i>My listings
+            </a>
+            <a class="btn btn-outline-secondary" href="{% url 'catalog:course_list' %}">
+                <i class="bi bi-journal-bookmark" aria-hidden="true"></i>Browse courses
+            </a>
+            <a class="btn btn-outline-secondary" href="{% url 'catalog:catalog_request_create' %}">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>Request a material
+            </a>
+            {% else %}
+            <a class="btn btn-primary" href="{% url 'account_login' %}">
+                <i class="bi bi-google" aria-hidden="true"></i>Sign in with Google
+            </a>
+            <a class="btn btn-outline-secondary" href="{% url 'catalog:course_list' %}">
+                <i class="bi bi-journal-bookmark" aria-hidden="true"></i>Browse courses
+            </a>
+            <a class="btn btn-outline-secondary" href="{% url 'catalog:catalog_request_create' %}">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>Request a material
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
 {% endblock %}

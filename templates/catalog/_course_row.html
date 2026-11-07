@@ -1,0 +1,21 @@
+<!--
+  AI Citation
+  Description: One course row for the paginated catalog table.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07.
+  Prompt Summary: "Phase 3: modular course row with department badge, title, credits and orange View Details link."
+-->
+<tr>
+    <td>
+        <span class="course-badge">{{ course.department.department_abbr }} {{ course.course_number }}</span>
+    </td>
+    <td>
+        <div class="fw-semibold">{{ course.course_name.course_name }}</div>
+    </td>
+    <td class="text-nowrap">{{ course.course_name.credits }}</td>
+    <td class="text-end text-nowrap">
+        <a class="fw-semibold text-brand" href="{% url 'catalog:course_detail' course.pk %}"
+           aria-label="View details for {{ course.course_name.course_name }}">
+            View Details <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+    </td>
+</tr>
