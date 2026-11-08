@@ -1,5 +1,25 @@
 # Project Context: UVA Books (CS 4750 Final Deliverable)
 
+## 0. Project Reference Documents (Do Not Ignore)
+
+These files are the authoritative specification, database schema, and design mockups for the entire project. You MUST consult these documents from disk (using the `@` references below) before making architectural decisions or implementing new phases.
+
+- @docs/reference/proposal.pdf
+- @docs/reference/milestone2.pdf
+- @docs/reference/schema.sql
+
+**Schema Precedence & Database Verification:**
+- **Schema Precedence:** If there is a discrepancy between the Proposal PDF, the Milestone 2 PDF, and the SQL dump regarding the database schema (tables, columns, foreign keys, etc.), **`docs/reference/schema.sql` is the absolute source of truth.**
+- **Querying the DB:** If you are ever unsure about the exact live database structure, you are permitted (and encouraged) to query the database directly using the locally running Cloud SQL Auth Proxy. You may use the `mysql` terminal client or Django's `manage.py shell` to run read-only commands (e.g., `DESCRIBE table;` or `SHOW TABLES;`) to verify the state.
+- **CRITICAL - No Direct DB Modifications:** You must **NEVER** modify the database directly through the terminal (no `ALTER TABLE`, `CREATE TABLE`, `DROP`, or `UPDATE` schema commands). If a structural change is required, you must STOP, document the exact SQL in `revisions.md`, and ask for permission, as strictly outlined in the main Schema Immutability directives.
+
+## Compaction Instructions
+When compacting, always preserve:
+- The full list of files created for Phase 7 (docs/manual_*.md and docs/report_assets.md).
+- The strict rules: AI Citations, no inline JS/CSS, schema immutability, no manual DB modifications.
+- The exact rubric requirements for the final report (advanced SQL, DB security, app security, concurrency, deployment steps).
+- The project reference documents in @docs/reference/ (proposal.pdf, milestone2.pdf, schema.sql).
+
 ## 1. System Overview
 - **Project:** UVA Books - A non-commercial, secondhand textbook marketplace for UVA students.
 - **Tech Stack:** Django 5 (Python), MySQL hosted on Google Cloud Platform (GCP).
@@ -46,6 +66,9 @@ Whenever I ask for debugging help, you MUST use this exact numbered structure:
 ### Rule 2: Code Generation, Style & UI Consistency
 - **Django/Pythonic Modularity:** Use Fat Models / Thin Views. Prefer Django ORM over raw SQL unless specifically integrating the Milestone 2 advanced SQL (use `cursor.callproc` for the stored procedure).
 - **Comments:** Include solid, numbered comments explaining the *why* and *how*. Do NOT over-comment obvious syntax.
+- **No Inline CSS/JS:** Absolutely no inline styles or `<script>` tags. All CSS goes in `static/css/`, all JS goes in `static/js/`.
+- **AI Citation Header:** EVERY new Python, HTML, JS, and CSS file you generate MUST begin with the standard `AI Citation` comment block.
+- **Testing:** After generating code for any app, run `python manage.py check` to verify there are no syntax or routing errors.
 - **Template Architecture:**
   1. **Global Consistency:** All page templates MUST extend a central `base.html`. This base template must contain the shared navigation sidebar, global CSS/framework imports, and global footer.
   2. **Component Reusability:** Use `{% include %}` for repeated visual elements (e.g., listing cards, form fields).

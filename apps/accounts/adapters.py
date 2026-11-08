@@ -34,7 +34,11 @@ class CustomAccountAdapter(DefaultAccountAdapter):
     """
 
     def is_open_for_signup(self, request):
-        return False
+        # 11/08 Bugfix
+        # Bug: The proper Sign Up with Google workflow was blocked since this method returned false
+        # Solution: Set to true; this bypasses the signup form entirely.
+            # Note: Since CustomSocialAccountAdapter.save_user creates the placeholder Address column, avoiding the errors as expected
+        return True
 
 
 class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):

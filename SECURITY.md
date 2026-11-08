@@ -36,7 +36,8 @@ Why this matters:
 
 `@login_required` protects account settings, carts, checkout, order history,
 listing management and messaging. Anonymous visitors can read the public
-landing page and catalog surfaces, but cannot mutate marketplace data.
+landing page, marketplace browse/listing detail and catalog surfaces, but
+cannot mutate marketplace data.
 
 ### 2.2 Administrator checks
 
@@ -76,11 +77,16 @@ also role-aware, so admin navigation is not rendered for ordinary users.
 
 ### 2.5 Concurrency and integrity
 
-The checkout flow (Phase 4) will wrap the `checkout_cart` stored procedure in
-`transaction.atomic()` and lock the affected listing rows with
-`select_for_update()`. This prevents two buyers from spending the same
-inventory in a race. Account and admin multi-row operations that touch both
-legacy and allauth tables also use `transaction.atomic()`.
+The checkout flow wraps the `checkout_cart` stored procedure in
+`transaction.atomic()`, locks the active cart and the affected listing rows
+with `select_for_update()`, and re-checks quantities and seller status before
+calling the procedure. This prevents two buyers from spending the same
+inventory in a race. A cart is considered active only while `is_bought=False`
+and no `Transaction` row references it, so a completed checkout cannot be
+submitted a second time. Cart timestamps are written with a one-second
+database-side offset to satisfy the no-future `last_updated` triggers.
+Account and admin multi-row operations that touch both legacy and allauth
+tables also use `transaction.atomic()`.
 
 ### 2.6 Account deletion is a soft delete
 

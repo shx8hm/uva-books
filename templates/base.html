@@ -100,6 +100,9 @@
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous" defer></script>
 <script src="{% static 'js/base.js' %}" defer></script>
+<!-- chat.js is global so the messaging and listing-detail templates never need
+     inline scripts; it exits immediately when no chat forms are present. -->
+<script src="{% static 'js/chat.js' %}" defer></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

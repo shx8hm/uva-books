@@ -1,0 +1,11 @@
+<!--
+  AI Citation
+  Description: Reusable course-code badges for a material's CourseMaterial rows.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+  Prompt Summary: "Phase 4: show course badges on listing cards, tables and details."
+-->
+{% for course_material in material.course_materials.all %}
+<span class="course-badge">{{ course_material.course.department.department_abbr }} {{ course_material.course.course_number }}</span>
+{% empty %}
+<span class="text-muted small">No course linked</span>
+{% endfor %}

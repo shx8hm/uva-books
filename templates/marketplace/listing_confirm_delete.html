@@ -1,0 +1,52 @@
+<!--
+  AI Citation
+  Description: Owner confirmation page before deleting a marketplace listing.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+  Prompt Summary: "Phase 4: confirm seller listing deletion with integrity-aware copy."
+-->
+{% extends "base.html" %}
+
+{% block title %}Delete Listing | UVA Books{% endblock %}
+{% block page_title %}Delete Listing{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Delete listing</h1>
+        <p class="page-header__subtitle">This action cannot be undone.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-7">
+        <div class="app-card">
+            <div class="app-card__body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="table-thumb" aria-hidden="true">
+                        <i class="bi {% if listing.material.book %}bi-book{% else %}bi-box{% endif %}"></i>
+                    </span>
+                    <div>
+                        <h2 class="h5 mb-1">{% include "components/_material_label.html" with material=listing.material %}</h2>
+                        <div class="text-muted small">
+                            ${{ listing.unit_price }} &middot; {{ listing.get_listing_condition_display }} &middot; Listing #{{ listing.pk }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning mb-0" role="alert">
+                    Listings that are already in a cart or an order cannot be deleted. If this listing
+                    has been used in a transaction, cancel or complete that order first.
+                </div>
+            </div>
+        </div>
+
+        <form method="post" class="form-actions mt-4">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash3" aria-hidden="true"></i>Delete listing
+            </button>
+            <a class="btn btn-outline-secondary" href="{% url 'marketplace:my_listings' %}">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

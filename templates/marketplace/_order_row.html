@@ -1,0 +1,32 @@
+<!--
+  AI Citation
+  Description: One buyer order-history row with item summary, status and View action.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+  Prompt Summary: "Phase 4: modular order row for My Orders."
+-->
+<tr>
+    <td class="fw-semibold">#{{ order.pk }}</td>
+    <td>
+        {% if order.first_item %}
+        <div class="fw-semibold">
+            {% include "components/_material_label.html" with material=order.first_item.material %}
+        </div>
+        {% if order.extra_item_count %}
+        <div class="text-muted small">+{{ order.extra_item_count }} more item{{ order.extra_item_count|pluralize }}</div>
+        {% endif %}
+        {% else %}
+        <span class="text-muted">&mdash;</span>
+        {% endif %}
+    </td>
+    <td class="small">{{ order.seller_display }}</td>
+    <td class="small text-muted">{{ order.date_time|date:"M j, Y" }}</td>
+    <td class="price-text">${{ order.price }}</td>
+    <td>
+        {% include "components/_status_badge.html" with label=order.status_label tone=order.status_tone %}
+    </td>
+    <td class="text-end">
+        <a class="fw-semibold text-brand" href="{% url 'marketplace:order_detail' order.pk %}">
+            View <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+    </td>
+</tr>

@@ -5,11 +5,12 @@
   Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
   Prompt Summary: "Phase 1: create templates/includes/user_sidebar.html matching the mockup with grouped navigation and a pinned user profile."
 -->
-{% url 'marketplace:home' as browse_url %}
+{% url 'marketplace:browse' as browse_url %}
 {% url 'marketplace:cart' as cart_url %}
 {% url 'marketplace:order_history' as orders_url %}
 {% url 'marketplace:my_listings' as my_listings_url %}
 {% url 'marketplace:listing_create' as create_listing_url %}
+{% url 'marketplace:seller_sales' as seller_sales_url %}
 {% url 'catalog:course_list' as courses_url %}
 {% url 'catalog:catalog_request_create' as request_material_url %}
 {% url 'messaging:inbox' as inbox_url %}
@@ -50,6 +51,11 @@
         <a class="sidebar-link {% if request.path == create_listing_url %}is-active{% endif %}"
            href="{{ create_listing_url }}" {% if request.path == create_listing_url %}aria-current="page"{% endif %}>
             <i class="bi bi-plus-square" aria-hidden="true"></i><span>New Listing</span>
+        </a>
+
+        <a class="sidebar-link {% if request.path == seller_sales_url %}is-active{% endif %}"
+           href="{{ seller_sales_url }}" {% if request.path == seller_sales_url %}aria-current="page"{% endif %}>
+            <i class="bi bi-receipt-cutoff" aria-hidden="true"></i><span>Orders Received</span>
         </a>
 
         <p class="sidebar-nav__label">Explore</p>

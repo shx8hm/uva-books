@@ -14,6 +14,7 @@
 {% url 'adminpanel:transaction_list' as transactions_url %}
 {% url 'adminpanel:message_list' as messages_url %}
 {% url 'marketplace:home' as marketplace_url %}
+{% url 'marketplace:seller_sales' as seller_sales_url %}
 {% url 'accounts:profile' as profile_url %}
 
 <aside class="app-sidebar" id="appSidebar" aria-label="Administration navigation">
@@ -72,6 +73,11 @@
         </a>
 
         <p class="sidebar-nav__label">Storefront</p>
+
+        <a class="sidebar-link {% if request.path == seller_sales_url %}is-active{% endif %}"
+           href="{{ seller_sales_url }}" {% if request.path == seller_sales_url %}aria-current="page"{% endif %}>
+            <i class="bi bi-receipt-cutoff" aria-hidden="true"></i><span>Orders Received</span>
+        </a>
 
         <a class="sidebar-link" href="{{ marketplace_url }}">
             <i class="bi bi-shop" aria-hidden="true"></i><span>Back to Marketplace</span>

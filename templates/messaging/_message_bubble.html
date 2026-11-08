@@ -1,0 +1,19 @@
+<!--
+  AI Citation
+  Description: Flat Discord-style message row used by the conversation history
+               and by the AJAX send response.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+  Prompt Summary: "Phase 5: avatar-left message layout with username, timestamp
+                  and plain text (no chat bubbles)."
+-->
+<div class="chat-message" data-message-id="{{ message.pk }}">
+    {% include "components/_avatar.html" with account=message.sender avatar_class="avatar--sm" %}
+
+    <div class="chat-message__body">
+        <div class="chat-message__meta">
+            <span class="fw-semibold">{{ message.sender.get_full_name|default:message.sender.username }}</span>
+            <span class="text-muted small">{{ message.timestamp|date:"M j, Y, g:i a" }}</span>
+        </div>
+        <div class="chat-message__text">{{ message.content|linebreaksbr }}</div>
+    </div>
+</div>

@@ -1,0 +1,41 @@
+<!--
+  AI Citation
+  Description: Seller Orders Received page listing Submitted/Paid transactions
+               containing the signed-in seller's listings.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+  Prompt Summary: "Add /sales/ for sellers, filtering a shared cart's line items
+                  to the current seller and linking to Message Buyer."
+-->
+{% extends "base.html" %}
+
+{% block title %}Orders Received | UVA Books{% endblock %}
+{% block page_title %}Orders Received{% endblock %}
+
+{% block content %}
+{% url 'marketplace:my_listings' as my_listings_url %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Orders received</h1>
+        <p class="page-header__subtitle">
+            Submitted and paid orders for your listings. Coordinate payment and pickup directly with the buyer.
+        </p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-outline-secondary" href="{{ my_listings_url }}">
+            <i class="bi bi-tags" aria-hidden="true"></i>My Listings
+        </a>
+    </div>
+</div>
+
+{% if orders %}
+    {% for order in orders %}
+        {% include "marketplace/_seller_sale_card.html" with order=order %}
+    {% endfor %}
+    {% include "components/_pagination.html" %}
+{% else %}
+<div class="app-card">
+    {% include "components/_empty_state.html" with empty_icon="bi-receipt" empty_title="No sales yet" empty_text="When a buyer submits an order for one of your listings, it will appear here." empty_action_url=my_listings_url empty_action_label="My Listings" %}
+</div>
+{% endif %}
+{% endblock %}

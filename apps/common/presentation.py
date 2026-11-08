@@ -1,12 +1,12 @@
 # =============================================================================
 # AI Citation
 # Description: Presentation helpers that derive UI-only listing/transaction
-#              statuses, condition tones and material labels without changing
-#              the legacy schema.
+#              statuses, condition tones, course labels and material labels
+#              without changing the legacy schema.
 # Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06;
-#                  updated 2026-11-07 for Phase 3 condition pills.
-# Prompt Summary: "Derive listing/transaction statuses and map listing condition
-#                  values to colored pills without adding database columns."
+#                  updated 2026-11-08 for Phase 4 listing presentation.
+# Prompt Summary: "Derive listing/transaction statuses, conditions and course
+#                  labels without adding database columns."
 # =============================================================================
 
 from django.core.exceptions import ObjectDoesNotExist
@@ -79,3 +79,16 @@ _CONDITION_TONE = {
 def condition_tone(condition):
     """5a. Return a Bootstrap status-pill tone for a Listing condition."""
     return _CONDITION_TONE.get(condition, "neutral")
+
+
+def course_labels(material):
+    """6. Human-readable course codes for a material's CourseMaterial rows.
+
+    Callers should prefetch `material__course_materials__course__department` so
+    this does not issue a query per listing card or CSV row.
+    """
+    return [
+        f"{course_material.course.department.department_abbr} "
+        f"{course_material.course.course_number}"
+        for course_material in material.course_materials.all()
+    ]
