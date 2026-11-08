@@ -1,10 +1,14 @@
 <!--
   AI Citation
   Description: Course detail header plus Required Materials and Available
-               Listings tabs, built from the existing Material/Book/Listing data.
-  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07.
-  Prompt Summary: "Phase 3: course detail with table/list partials, condition
-                  pills, seller identity and Bootstrap tabs."
+               Listings tabs. Student and administrator contexts share this
+               template and swap only the back link, heading, material CTA and
+               empty-state actions.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07;
+                  updated 2026-11-08 for the admin course-detail context.
+  Prompt Summary: "Use request.user.is_admin conditionals to switch the course
+                  detail links, heading and empty states without duplicating
+                  the template."
 -->
 {% extends "base.html" %}
 
@@ -17,7 +21,7 @@
 <div class="page-header">
     <div class="min-w-0">
         <span class="course-badge">{{ course.department.department_abbr }} {{ course.course_number }}</span>
-        <h1 class="page-header__title mt-2">{{ course.course_name.course_name }}</h1>
+        <h1 class="page-header__title mt-2">{% if request.user.is_admin %}Manage Course: {{ course.department.department_abbr }} {{ course.course_number }} - {% endif %}{{ course.course_name.course_name }}</h1>
         <p class="page-header__subtitle">
             {{ course.course_name.description|default:"No description is available for this course." }}
         </p>
@@ -27,12 +31,21 @@
         </div>
     </div>
     <div class="page-header__actions">
+        {% if request.user.is_admin %}
+        <a class="btn btn-outline-secondary" href="{% url 'adminpanel:course_list' %}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>Manage Courses
+        </a>
+        <a class="btn btn-primary" href="{{ admin_material_add_url }}">
+            <i class="bi bi-plus-circle" aria-hidden="true"></i>Add Material to Course (Admin)
+        </a>
+        {% else %}
         <a class="btn btn-outline-secondary" href="{% url 'catalog:course_list' %}">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i>Course catalog
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>Course Catalog
         </a>
         <a class="btn btn-primary" href="{{ request_material_url }}">
-            <i class="bi bi-plus-circle" aria-hidden="true"></i>Request a material
+            <i class="bi bi-plus-circle" aria-hidden="true"></i>Request a Material
         </a>
+        {% endif %}
     </div>
 </div>
 
@@ -66,7 +79,11 @@
         </div>
         {% else %}
         <div class="app-card">
-            {% include "components/_empty_state.html" with empty_icon="bi-journal-x" empty_title="No required materials listed" empty_text="This course has no materials linked yet. Request one and an administrator can add it." empty_action_url=request_material_url empty_action_label="Request a material" empty_action_icon="bi-plus-circle" %}
+            {% if request.user.is_admin %}
+            {% include "components/_empty_state.html" with empty_icon="bi-journal-x" empty_title="No required materials listed" empty_text="This course has no materials linked yet. Add one directly to this course." empty_action_url=admin_material_add_url empty_action_label="Add Material to Course (Admin)" empty_action_icon="bi-plus-circle" %}
+            {% else %}
+            {% include "components/_empty_state.html" with empty_icon="bi-journal-x" empty_title="No required materials listed" empty_text="This course has no materials linked yet. Request one and an administrator can add it." empty_action_url=request_material_url empty_action_label="Request a Material" empty_action_icon="bi-plus-circle" %}
+            {% endif %}
         </div>
         {% endif %}
     </div>
@@ -95,7 +112,12 @@
         </div>
         {% else %}
         <div class="app-card">
-            {% include "components/_empty_state.html" with empty_icon="bi-bag-x" empty_title="No available listings" empty_text="No seller currently has one of these materials in stock. Check back soon or request the material." empty_action_url=request_material_url empty_action_label="Request a material" empty_action_icon="bi-plus-circle" %}
+            {% if request.user.is_admin %}
+            {% url 'adminpanel:listing_list' as manage_listings_url %}
+            {% include "components/_empty_state.html" with empty_icon="bi-tags" empty_title="No active listings for this course currently" empty_text="There are no active listings for these materials right now." empty_action_url=manage_listings_url empty_action_label="Manage Listings" empty_action_icon="bi-tags" %}
+            {% else %}
+            {% include "components/_empty_state.html" with empty_icon="bi-bag-x" empty_title="No available listings" empty_text="No listings available right now. Check back later!" empty_action_url=request_material_url empty_action_label="Request a Material" empty_action_icon="bi-plus-circle" %}
+            {% endif %}
         </div>
         {% endif %}
     </div>

@@ -1,12 +1,13 @@
 # =============================================================================
 # AI Citation
 # Description: Catalog views: searchable/paginated course list with CSV export,
-#              course detail with required materials and available listings,
-#              and the user-facing CatalogRequest submission workflow.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07.
-# Prompt Summary: "Phase 3: /catalog/courses/ and /catalog/courses/<id>/ with
-#                  filters retained, 20-per-page pagination, CSV export, and
-#                  Materials/Available Listings tabs."
+#              context-aware course detail for students/admins, required
+#              materials and available listings, and CatalogRequest submission.
+# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07;
+#                  updated 2026-11-08 for the admin course-detail context.
+# Prompt Summary: "Phase 3 + admin context: /catalog/courses/ and
+#                  /catalog/courses/<id>/, with an admin prefill URL for adding
+#                  a material to the current course."
 # =============================================================================
 
 import csv
@@ -16,7 +17,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views.generic import CreateView, ListView
 
@@ -151,6 +152,13 @@ def course_detail(request, course_id):
     for listing in listings:
         listing.condition_tone = condition_tone(listing.listing_condition)
 
+    # 5.3 Admins get a direct "add material" action that pre-selects this course
+    #     in the Material form. The query parameter is also read by
+    #     MaterialCreateView.get_initial().
+    admin_material_add_url = (
+        f'{reverse("adminpanel:material_create")}?course_id={course.pk}'
+    )
+
     return render(
         request,
         "catalog/course_detail.html",
@@ -159,6 +167,7 @@ def course_detail(request, course_id):
             "materials": materials,
             "listings": listings,
             "public_page": True,
+            "admin_material_add_url": admin_material_add_url,
         },
     )
 
