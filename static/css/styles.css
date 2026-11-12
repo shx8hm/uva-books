@@ -6,7 +6,8 @@
  * Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
  * Prompt Summary: "Phase 1: build the Bootstrap 5 shell and reusable UI
  *                  components matching the Figma mockups (navy sidebar, orange
- *                  accents, fixed layout). Phase 2/6 screen styles."
+ *                  accents, fixed layout). Phase 2/6 screen styles. Phase 5.1:
+ *                  message action hover, edit banner and action toast."
  * ========================================================================== */
 
 /* =============================================================================
@@ -1340,9 +1341,12 @@ body.sidebar-open {
 }
 
 .chat-message {
+    align-items: flex-start;
     display: flex;
     gap: 0.7rem;
     padding: 0.5rem 0;
+    position: relative;
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
 }
 
 .chat-message__body {
@@ -1365,6 +1369,7 @@ body.sidebar-open {
     font-size: 0.9rem;
     line-height: 1.45;
     overflow-wrap: anywhere;
+    white-space: pre-wrap;
 }
 
 .chat-message__text p {
@@ -1373,6 +1378,54 @@ body.sidebar-open {
 
 .chat-message__text p:last-child {
     margin-bottom: 0;
+}
+
+.chat-message__actions {
+    align-items: center;
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.15rem;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.chat-message:hover .chat-message__actions,
+.chat-message:focus-within .chat-message__actions {
+    opacity: 1;
+}
+
+.chat-message__action {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    display: inline-flex;
+    font-size: 0.82rem;
+    height: 1.7rem;
+    justify-content: center;
+    padding: 0;
+    width: 1.7rem;
+}
+
+.chat-message__action:hover,
+.chat-message__action:focus-visible {
+    background: var(--color-surface-muted);
+    color: var(--color-text);
+}
+
+.chat-message__action[data-chat-delete]:hover,
+.chat-message__action[data-chat-delete]:focus-visible {
+    color: var(--color-danger);
+}
+
+.chat-message__action:disabled {
+    opacity: 0.45;
+}
+
+.chat-message--removing {
+    opacity: 0;
+    transform: translateX(0.5rem);
 }
 
 .chat-empty,
@@ -1424,6 +1477,63 @@ body.sidebar-open {
 
 .chat-error {
     max-width: 100%;
+}
+
+.chat-edit-banner {
+    align-items: center;
+    background: var(--color-primary-soft);
+    border-radius: var(--radius-sm);
+    color: var(--color-primary-text);
+    display: flex;
+    font-size: 0.78rem;
+    gap: 0.75rem;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    padding: 0.4rem 0.65rem;
+}
+
+.chat-edit-banner[hidden] {
+    display: none;
+}
+
+.chat-edit-banner__cancel {
+    color: var(--color-primary-text);
+    font-size: 0.78rem;
+    text-decoration: none;
+}
+
+.chat-edit-banner__cancel:hover {
+    text-decoration: underline;
+}
+
+.chat-toast {
+    background: var(--color-navy);
+    border-radius: var(--radius-sm);
+    bottom: 1.5rem;
+    box-shadow: var(--shadow-md);
+    color: var(--color-surface);
+    font-size: 0.85rem;
+    max-width: min(24rem, calc(100vw - 2rem));
+    padding: 0.7rem 1rem;
+    position: fixed;
+    right: 1.5rem;
+    z-index: 1080;
+}
+
+.chat-toast[hidden] {
+    display: none;
+}
+
+@media (hover: none) {
+    .chat-message__actions {
+        opacity: 0.7;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chat-message {
+        transition: none;
+    }
 }
 
 @media (max-width: 767.98px) {

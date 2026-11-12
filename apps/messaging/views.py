@@ -1,11 +1,13 @@
 # =============================================================================
 # AI Citation
 # Description: Messaging views: split-pane inbox/conversation and AJAX message
-#              sending. Conversation summaries use a Case/GroupBy Max query;
-#              unread bolding is session-based because Message has no read flag.
+#              sending, editing and soft deletion. Conversation summaries use a
+#              Case/GroupBy Max query; unread bolding is session-based because
+#              Message has no read flag.
 # Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
 # Prompt Summary: "Phase 5: build the Discord-like inbox, chronological thread,
-#                  Max/GroupBy latest-message list and AJAX send endpoints."
+#                  Max/GroupBy latest-message list and AJAX send endpoints.
+#                  Phase 5.1: sender-only AJAX edit and is_deleted soft delete."
 # =============================================================================
 
 from django.contrib import messages
@@ -186,7 +188,7 @@ def send_message(request, user_id):
             if is_ajax:
                 html = render_to_string(
                     "messaging/_message_bubble.html",
-                    {"message": message},
+                    {"message": message, "user": request.user},
                     request=request,
                 )
                 return JsonResponse(
@@ -209,3 +211,60 @@ def send_message(request, user_id):
 
     messages.error(request, error)
     return redirect("messaging:conversation", user_id=partner.pk)
+
+
+def _message_action_error(message, status):
+    """5. Keep edit/delete failures JSON-shaped for the fetch() controller."""
+    return JsonResponse({"ok": False, "error": message}, status=status)
+
+
+@login_required
+@require_POST
+def edit_message(request, message_id):
+    """6. Sender-only AJAX edit. Deleted messages are never editable.
+
+    Message.content is a TEXT column; product validation lives in MessageForm
+    so the 1,000-character and non-blank rules match the send endpoint.
+    """
+    message = Message.objects.filter(pk=message_id, is_deleted=False).first()
+    if message is None:
+        return _message_action_error("Message not found.", 404)
+    if message.sender_id != request.user.pk:
+        return _message_action_error(
+            "You can only edit your own messages.", 403
+        )
+
+    form = MessageForm(request.POST)
+    if not form.is_valid():
+        errors = form.errors.get("content")
+        return _message_action_error(
+            errors[0] if errors else "Write a message before saving.",
+            400,
+        )
+
+    message.content = form.cleaned_data["content"]
+    message.save(update_fields=["content"])
+    return JsonResponse(
+        {
+            "ok": True,
+            "message_id": message.pk,
+            "content": message.content,
+        }
+    )
+
+
+@login_required
+@require_POST
+def delete_message(request, message_id):
+    """7. Sender-only soft delete via is_deleted; never call message.delete()."""
+    message = Message.objects.filter(pk=message_id, is_deleted=False).first()
+    if message is None:
+        return _message_action_error("Message not found.", 404)
+    if message.sender_id != request.user.pk:
+        return _message_action_error(
+            "You can only delete your own messages.", 403
+        )
+
+    message.is_deleted = True
+    message.save(update_fields=["is_deleted"])
+    return JsonResponse({"ok": True, "message_id": message.pk})

@@ -1,10 +1,12 @@
 <!--
   AI Citation
   Description: Flat Discord-style message row used by the conversation history
-               and by the AJAX send response.
+               and by the AJAX send response. Own messages expose hover-reveal
+               Edit/Delete actions consumed by chat.js.
   Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
   Prompt Summary: "Phase 5: avatar-left message layout with username, timestamp
-                  and plain text (no chat bubbles)."
+                  and plain text (no chat bubbles). Phase 5.1: sender-only
+                  hover actions for AJAX edit and soft delete."
 -->
 <div class="chat-message" data-message-id="{{ message.pk }}">
     {% include "components/_avatar.html" with account=message.sender avatar_class="avatar--sm" %}
@@ -14,6 +16,21 @@
             <span class="fw-semibold">{{ message.sender.get_full_name|default:message.sender.username }}</span>
             <span class="text-muted small">{{ message.timestamp|date:"M j, Y, g:i a" }}</span>
         </div>
-        <div class="chat-message__text">{{ message.content|linebreaksbr }}</div>
+        <div class="chat-message__text">{{ message.content }}</div>
     </div>
+
+    {% if message.sender_id == user.pk %}
+    <div class="chat-message__actions">
+        <button type="button" class="chat-message__action" data-chat-edit
+                data-edit-url="{% url 'messaging:edit_message' message.pk %}"
+                aria-label="Edit message" title="Edit">
+            <i class="bi bi-pencil" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="chat-message__action" data-chat-delete
+                data-delete-url="{% url 'messaging:delete_message' message.pk %}"
+                aria-label="Delete message" title="Delete">
+            <i class="bi bi-trash" aria-hidden="true"></i>
+        </button>
+    </div>
+    {% endif %}
 </div>
