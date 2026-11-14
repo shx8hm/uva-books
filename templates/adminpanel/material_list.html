@@ -1,0 +1,133 @@
+<!--
+  AI Citation
+  Description: Material management table showing book details, authors, listing
+               counts and modal-confirmed deletion.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 6: Material management list covering Book and non-Book materials."
+-->
+{% extends "adminpanel/base_admin.html" %}
+
+{% block title %}Manage Materials | UVA Books{% endblock %}
+{% block page_title %}Materials{% endblock %}
+
+{% block admin_content %}
+{% url 'adminpanel:material_create' as create_url %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Materials</h1>
+        <p class="page-header__subtitle">{{ page_obj.paginator.count }} material{{ page_obj.paginator.count|pluralize }} across books and other resources.</p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-primary" href="{{ create_url }}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>New material
+        </a>
+    </div>
+</div>
+
+<form method="get" class="app-card filter-bar mb-3" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-5">
+            <label class="form-label" for="materialSearch">Search</label>
+            <input type="search" class="form-control" id="materialSearch" name="q"
+                   value="{{ search_query }}" placeholder="Title, ISBN or author">
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label" for="materialType">Type</label>
+            <select class="form-select" id="materialType" name="type">
+                <option value="">All types</option>
+                {% for value, label in material_types %}
+                <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">
+                <i class="bi bi-funnel" aria-hidden="true"></i>Apply filters
+            </button>
+            <a class="btn btn-outline-secondary" href="{% url 'adminpanel:material_list' %}">Reset</a>
+        </div>
+    </div>
+</form>
+
+{% if materials %}
+<div class="app-card app-card--table">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Material</th>
+                    <th scope="col">Author(s)</th>
+                    <th scope="col">ISBN</th>
+                    <th scope="col">Edition / Year</th>
+                    <th scope="col">Listings</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for material in materials %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="table-thumb" aria-hidden="true"><i class="bi bi-book"></i></span>
+                            <div>
+                                <div class="fw-semibold">{% include "components/_material_label.html" with material=material %}</div>
+                                <div class="text-muted small">{{ material.get_type_display }} &middot; #{{ material.material_id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="small">
+                        {% if material.book %}
+                            {% for author_book in material.book.author_books.all %}
+                            {{ author_book.author }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                            <span class="text-muted">&mdash;</span>
+                            {% endfor %}
+                        {% else %}
+                        <span class="text-muted">&mdash;</span>
+                        {% endif %}
+                    </td>
+                    <td class="small text-muted">
+                        {% if material.book %}{{ material.book.isbn }}{% else %}&mdash;{% endif %}
+                    </td>
+                    <td class="small">
+                        {% if material.book %}
+                        {% if material.book.edition %}{{ material.book.edition }}{% else %}&mdash;{% endif %} / {{ material.book.year_published }}
+                        {% else %}
+                        <span class="text-muted">&mdash;</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if material.listing_count %}
+                        <span class="status-pill status-pill--neutral">{{ material.listing_count }} listing{{ material.listing_count|pluralize }}</span>
+                        {% else %}
+                        <span class="text-muted small">None</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'adminpanel:material_update' material.pk %}"
+                           aria-label="Edit material #{{ material.material_id }}">
+                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-admin-confirm
+                                data-action="{% url 'adminpanel:material_delete' material.pk %}"
+                                data-title="Delete material"
+                                data-message="Delete material #{{ material.material_id }}? Materials with listings must have those listings removed first."
+                                data-confirm-label="Delete"
+                                aria-label="Delete material #{{ material.material_id }}">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "components/_pagination.html" %}
+{% else %}
+<div class="app-card">
+    {% include "components/_empty_state.html" with empty_icon="bi-book" empty_title="No materials found" empty_text="Add a book or another material before sellers can list it." empty_action_url=create_url empty_action_label="New material" empty_action_icon="bi-plus-lg" %}
+</div>
+{% endif %}
+{% endblock %}

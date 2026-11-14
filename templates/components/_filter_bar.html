@@ -1,0 +1,35 @@
+<!--
+  AI Citation
+  Description: Reusable Bootstrap 5 search/status filter bar for the buyer and
+               seller order tables. Mirrors the My Listings filter styling.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-14.
+  Prompt Summary: "UI revision: extract a shared search/status filter bar with
+                  Apply and Reset for My Orders and Orders Received."
+-->
+<form method="get" class="app-card filter-bar mb-3" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-5">
+            <label class="form-label" for="filterSearch">{{ search_label|default:"Search" }}</label>
+            <div class="input-group">
+                <span class="input-group-text" aria-hidden="true"><i class="bi bi-search"></i></span>
+                <input type="search" class="form-control" id="filterSearch" name="q"
+                       value="{{ search_query }}"
+                       placeholder="{{ search_placeholder|default:'Search orders...' }}">
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label" for="filterStatus">{{ status_label|default:"Status" }}</label>
+            <select class="form-select" id="filterStatus" name="status">
+                {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">
+                <i class="bi bi-funnel" aria-hidden="true"></i>Apply
+            </button>
+            <a class="btn btn-outline-secondary" href="{{ reset_url }}">Reset</a>
+        </div>
+    </div>
+</form>

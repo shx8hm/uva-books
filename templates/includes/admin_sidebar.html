@@ -1,0 +1,105 @@
+<!--
+  AI Citation
+  Description: Fixed dark-navy administration sidebar for the custom /manage/
+               views, with catalog, moderation and marketplace links.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 6: implement the admin-specific sidebar with Dashboard, Courses, Materials, Users, Listings, Transactions and Messages."
+-->
+{% url 'adminpanel:dashboard' as dashboard_url %}
+{% url 'adminpanel:course_list' as courses_url %}
+{% url 'adminpanel:material_list' as materials_url %}
+{% url 'adminpanel:catalog_request_list' as catalog_requests_url %}
+{% url 'adminpanel:user_list' as users_url %}
+{% url 'adminpanel:listing_list' as listings_url %}
+{% url 'adminpanel:transaction_list' as transactions_url %}
+{% url 'adminpanel:message_list' as messages_url %}
+{% url 'marketplace:home' as marketplace_url %}
+{% url 'marketplace:seller_sales' as seller_sales_url %}
+{% url 'accounts:profile' as profile_url %}
+
+<aside class="app-sidebar" id="appSidebar" aria-label="Administration navigation">
+    <button type="button" class="sidebar-close" data-sidebar-toggle aria-label="Close navigation">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+
+    {% include "components/_brand.html" with brand_class="brand--sidebar" %}
+    <p class="sidebar-context">Admin console</p>
+
+    <nav class="sidebar-nav">
+        <p class="sidebar-nav__label">Overview</p>
+
+        <a class="sidebar-link {% if request.path == dashboard_url %}is-active{% endif %}"
+           href="{{ dashboard_url }}" {% if request.path == dashboard_url %}aria-current="page"{% endif %}>
+            <i class="bi bi-speedometer2" aria-hidden="true"></i><span>Dashboard</span>
+        </a>
+
+        <p class="sidebar-nav__label">Catalog</p>
+
+        <a class="sidebar-link {% if '/manage/courses/' in request.path %}is-active{% endif %}"
+           href="{{ courses_url }}" {% if '/manage/courses/' in request.path %}aria-current="page"{% endif %}>
+            <i class="bi bi-journal-bookmark" aria-hidden="true"></i><span>Courses</span>
+        </a>
+
+        <a class="sidebar-link {% if '/manage/materials/' in request.path %}is-active{% endif %}"
+           href="{{ materials_url }}" {% if '/manage/materials/' in request.path %}aria-current="page"{% endif %}>
+            <i class="bi bi-book" aria-hidden="true"></i><span>Materials</span>
+        </a>
+
+        <a class="sidebar-link {% if '/manage/catalog-requests/' in request.path %}is-active{% endif %}"
+           href="{{ catalog_requests_url }}" {% if '/manage/catalog-requests/' in request.path %}aria-current="page"{% endif %}>
+            <i class="bi bi-clipboard-plus" aria-hidden="true"></i><span>Catalog Requests</span>
+        </a>
+
+        <p class="sidebar-nav__label">Marketplace</p>
+
+        <a class="sidebar-link {% if '/manage/users/' in request.path %}is-active{% endif %}"
+           href="{{ users_url }}" {% if '/manage/users/' in request.path %}aria-current="page"{% endif %}>
+            <i class="bi bi-people" aria-hidden="true"></i><span>Users</span>
+        </a>
+
+        <a class="sidebar-link {% if '/manage/listings/' in request.path %}is-active{% endif %}"
+           href="{{ listings_url }}" {% if '/manage/listings/' in request.path %}aria-current="page"{% endif %}>
+            <i class="bi bi-tags" aria-hidden="true"></i><span>Listings</span>
+        </a>
+
+        <a class="sidebar-link {% if '/manage/transactions/' in request.path %}is-active{% endif %}"
+           href="{{ transactions_url }}" {% if '/manage/transactions/' in request.path %}aria-current="page"{% endif %}>
+            <i class="bi bi-receipt" aria-hidden="true"></i><span>Transactions</span>
+        </a>
+
+        <a class="sidebar-link {% if '/manage/messages/' in request.path %}is-active{% endif %}"
+           href="{{ messages_url }}" {% if '/manage/messages/' in request.path %}aria-current="page"{% endif %}>
+            <i class="bi bi-chat-square-text" aria-hidden="true"></i><span>Messages</span>
+        </a>
+
+        <p class="sidebar-nav__label">Storefront</p>
+
+        <a class="sidebar-link {% if request.path == seller_sales_url %}is-active{% endif %}"
+           href="{{ seller_sales_url }}" {% if request.path == seller_sales_url %}aria-current="page"{% endif %}>
+            <i class="bi bi-receipt-cutoff" aria-hidden="true"></i><span>Orders Received</span>
+        </a>
+
+        <a class="sidebar-link" href="{{ marketplace_url }}">
+            <i class="bi bi-shop" aria-hidden="true"></i><span>Back to Marketplace</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-user">
+        <div class="sidebar-user__identity">
+            {% include "components/_avatar.html" with account=user avatar_class="avatar--sm" %}
+            <div class="sidebar-user__meta">
+                <span class="sidebar-user__name">{{ user.get_full_name|default:user.username }}</span>
+                <span class="sidebar-user__email">{{ user.email }}</span>
+            </div>
+        </div>
+        <div class="sidebar-user__actions">
+            <a class="sidebar-icon-btn" href="{{ profile_url }}" aria-label="Account settings" title="Account settings">
+                <i class="bi bi-gear" aria-hidden="true"></i>
+            </a>
+            <button type="button" class="sidebar-icon-btn" data-bs-toggle="modal" data-bs-target="#logoutModal"
+                    aria-label="Log out" title="Log out">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+</aside>

@@ -1,0 +1,128 @@
+<!--
+  AI Citation
+  Description: Account settings page with profile identity, address, password
+               entry point and the red-bordered danger zone.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 2: view profile details (name, email, phone, address) in stacked cards with a delete-account modal."
+-->
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Account Settings | UVA Books{% endblock %}
+{% block page_title %}Account Settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Account settings</h1>
+        <p class="page-header__subtitle">Review your details, update your profile, or close your account.</p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-primary" href="{% url 'accounts:profile_edit' %}">
+            <i class="bi bi-pencil-square" aria-hidden="true"></i>Edit profile
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <div class="app-card h-100">
+            <div class="app-card__header">
+                <h2>Profile information</h2>
+                {% if user.is_active %}
+                {% include "components/_status_badge.html" with label="Active" tone="success" %}
+                {% else %}
+                {% include "components/_status_badge.html" with label="Suspended" tone="danger" %}
+                {% endif %}
+            </div>
+            <div class="app-card__body">
+                <div class="d-flex align-items-center gap-3">
+                    {% include "components/_avatar.html" with account=user avatar_class="avatar--lg" %}
+                    <div class="min-w-0">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <h2 class="h5 mb-0">{{ user.get_full_name|default:user.username }}</h2>
+                            {% if user.is_admin or user.is_superuser %}
+                            {% include "components/_status_badge.html" with label="Administrator" tone="info" %}
+                            {% else %}
+                            {% include "components/_status_badge.html" with label="Student" tone="neutral" %}
+                            {% endif %}
+                        </div>
+                        <p class="text-muted small mb-0">@{{ user.username }}</p>
+                    </div>
+                </div>
+
+                <dl class="row profile-details mb-0">
+                    <dt class="col-sm-4">Full name</dt>
+                    <dd class="col-sm-8">{{ user.get_full_name|default:"Not set" }}</dd>
+
+                    <dt class="col-sm-4">Email address</dt>
+                    <dd class="col-sm-8">{{ user.email }}</dd>
+
+                    <dt class="col-sm-4">Phone number</dt>
+                    <dd class="col-sm-8">{{ user.phone_number|default:"Not set" }}</dd>
+
+                    <dt class="col-sm-4">Member since</dt>
+                    <dd class="col-sm-8">{{ user.date_joined|date:"F j, Y" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <div class="app-card mb-4">
+            <div class="app-card__header">
+                <h2>Address</h2>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:profile_edit' %}">
+                    <i class="bi bi-pencil" aria-hidden="true"></i>Edit
+                </a>
+            </div>
+            <div class="app-card__body">
+                {% if address %}
+                <address class="mb-0 small">
+                    {{ address.address_line_1 }}<br>
+                    {% if address.address_line_2 %}{{ address.address_line_2 }}<br>{% endif %}
+                    {{ address.city }}, {{ address.state }} {{ address.zip }}<br>
+                    {{ address.country }}
+                </address>
+                {% else %}
+                <p class="text-muted small mb-0">No address is on file.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="app-card mb-4">
+            <div class="app-card__header">
+                <h2>Password</h2>
+            </div>
+            <div class="app-card__body">
+                <p class="text-muted small">
+                    Google sign-in is optional: you can add a password to sign in
+                    with your UVA Books username as well.
+                </p>
+                <a class="btn btn-outline-secondary w-100" href="{% url 'account_change_password' %}">
+                    <i class="bi bi-key" aria-hidden="true"></i>Change password
+                </a>
+            </div>
+        </div>
+
+        <div class="danger-zone">
+            <h2 class="danger-zone__title">Danger zone</h2>
+            <p class="danger-zone__text">
+                Deleting your account deactivates it and signs you out permanently.
+                Your marketplace history is retained so other users' orders and
+                messages stay intact.
+            </p>
+            <button type="button" class="btn btn-outline-danger w-100" data-bs-toggle="modal"
+                    data-bs-target="#deleteAccountModal">
+                <i class="bi bi-trash3" aria-hidden="true"></i>Delete account
+            </button>
+        </div>
+    </div>
+</div>
+
+{% include "components/_delete_account_modal.html" %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/profile.js' %}" defer></script>
+{% endblock %}

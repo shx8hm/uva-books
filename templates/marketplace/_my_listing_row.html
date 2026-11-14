@@ -1,0 +1,49 @@
+<!--
+  AI Citation
+  Description: One My Listings table row with derived status, course badges and
+               View/Edit/Delete actions.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+  Prompt Summary: "Phase 4: modular seller listing row with derived status."
+-->
+<tr>
+    <td>
+        <div class="d-flex align-items-center gap-2">
+            <span class="table-thumb" aria-hidden="true">
+                <i class="bi {% if listing.material.book %}bi-book{% else %}bi-box{% endif %}"></i>
+            </span>
+            <div>
+                <a class="fw-semibold text-brand" href="{% url 'marketplace:listing_detail' listing.pk %}">
+                    {% include "components/_material_label.html" with material=listing.material %}
+                </a>
+                <div class="text-muted small">Listing #{{ listing.pk }} &middot; Qty {{ listing.quantity }}</div>
+            </div>
+        </div>
+    </td>
+    <td>
+        <div class="d-flex flex-wrap gap-1">
+            {% include "components/_course_badges.html" with material=listing.material %}
+        </div>
+    </td>
+    <td class="price-text">${{ listing.unit_price }}</td>
+    <td>
+        {% include "components/_status_badge.html" with label=listing.get_listing_condition_display tone=listing.condition_tone %}
+    </td>
+    <td>
+        {% include "components/_status_badge.html" with label=listing.status_label tone=listing.status_tone %}
+    </td>
+    <td class="small text-muted">{{ listing.listing_date|date:"M j, Y" }}</td>
+    <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'marketplace:listing_detail' listing.pk %}"
+           aria-label="View listing #{{ listing.pk }}">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+        </a>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'marketplace:listing_edit' listing.pk %}"
+           aria-label="Edit listing #{{ listing.pk }}">
+            <i class="bi bi-pencil" aria-hidden="true"></i>
+        </a>
+        <a class="btn btn-sm btn-outline-danger" href="{% url 'marketplace:listing_delete' listing.pk %}"
+           aria-label="Delete listing #{{ listing.pk }}">
+            <i class="bi bi-trash3" aria-hidden="true"></i>
+        </a>
+    </td>
+</tr>

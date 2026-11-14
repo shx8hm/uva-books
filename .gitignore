@@ -207,9 +207,9 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
-# 20260304 Django Media and Static files (user-uploaded and system-generated)
+# 20260304 Django media and generated static output (collectstatic target).
+# Source assets under /static/ are application code and must be tracked.
 /media/
-/static/
 ci-test-db.sqlite3
 staticfiles/
 *.sqlite3

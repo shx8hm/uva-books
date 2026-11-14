@@ -1,0 +1,104 @@
+<!--
+  AI Citation
+  Description: Transaction moderation table with status filter, cancel action
+               for pending orders and modal-confirmed deletion.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 6: transaction table with cancel/delete moderation actions."
+-->
+{% extends "adminpanel/base_admin.html" %}
+
+{% block title %}Manage Transactions | UVA Books{% endblock %}
+{% block page_title %}Transactions{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Transactions</h1>
+        <p class="page-header__subtitle">{{ page_obj.paginator.count }} order record{{ page_obj.paginator.count|pluralize }}.</p>
+    </div>
+</div>
+
+<form method="get" class="app-card filter-bar mb-3" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-5">
+            <label class="form-label" for="transactionSearch">Search</label>
+            <input type="search" class="form-control" id="transactionSearch" name="q"
+                   value="{{ search_query }}" placeholder="Buyer name, username or email">
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label" for="transactionStatus">Status</label>
+            <select class="form-select" id="transactionStatus" name="status">
+                <option value="">All statuses</option>
+                {% for value, label in statuses %}
+                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">
+                <i class="bi bi-funnel" aria-hidden="true"></i>Apply filters
+            </button>
+            <a class="btn btn-outline-secondary" href="{% url 'adminpanel:transaction_list' %}">Reset</a>
+        </div>
+    </div>
+</form>
+
+{% if transactions %}
+<div class="app-card app-card--table">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Order</th>
+                    <th scope="col">Buyer</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Total</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr>
+                    <td class="fw-semibold">#{{ transaction.pk }}</td>
+                    <td class="small">
+                        <div>{{ transaction.buyer.get_full_name|default:transaction.buyer.username }}</div>
+                        <div class="text-muted">{{ transaction.buyer.email }}</div>
+                    </td>
+                    <td class="small text-muted">{{ transaction.date_time|date:"M j, Y, g:i a" }}</td>
+                    <td class="price-text">${{ transaction.price }}</td>
+                    <td>{% include "components/_status_badge.html" with label=transaction.status_label tone=transaction.status_tone %}</td>
+                    <td class="text-end text-nowrap">
+                        {% if transaction.status == "Proposed" or transaction.status == "Submitted" %}
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-admin-confirm
+                                data-action="{% url 'adminpanel:transaction_cancel' transaction.pk %}"
+                                data-title="Cancel transaction"
+                                data-message="Cancel transaction #{{ transaction.pk }}? The buyer will see it as cancelled."
+                                data-confirm-label="Cancel transaction"
+                                data-confirm-class="btn-warning"
+                                aria-label="Cancel transaction #{{ transaction.pk }}">
+                            <i class="bi bi-x-circle" aria-hidden="true"></i>
+                        </button>
+                        {% endif %}
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-admin-confirm
+                                data-action="{% url 'adminpanel:transaction_delete' transaction.pk %}"
+                                data-title="Delete transaction"
+                                data-message="Delete transaction #{{ transaction.pk }} permanently? Financial records should normally be cancelled instead."
+                                data-confirm-label="Delete"
+                                aria-label="Delete transaction #{{ transaction.pk }}">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "components/_pagination.html" %}
+{% else %}
+<div class="app-card">
+    {% include "components/_empty_state.html" with empty_icon="bi-receipt" empty_title="No transactions found" empty_text="Try a different search or status filter." %}
+</div>
+{% endif %}
+{% endblock %}

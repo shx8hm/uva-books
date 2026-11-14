@@ -1,0 +1,46 @@
+<!--
+  AI Citation
+  Description: Account-deletion confirmation modal. The submit button is
+               disabled until the user types DELETE exactly; the server validates
+               the same value again.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 2: Bootstrap modal that asks the user to type DELETE and disables the final Delete button until it matches."
+-->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="deleteAccountModalTitle">Delete your account</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'accounts:profile_delete' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="text-center">
+                        <span class="modal-icon modal-icon--danger" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span>
+                    </div>
+                    <p class="small text-muted">
+                        This deactivates your account and permanently signs you out. Your
+                        marketplace history (listings, orders and messages) is retained so
+                        other users' records stay intact.
+                    </p>
+                    <label class="form-label" for="deleteAccountConfirm">
+                        Type <strong>DELETE</strong> to confirm
+                        <span class="required-mark" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text" class="form-control" id="deleteAccountConfirm"
+                           name="confirm" maxlength="6" autocomplete="off" spellcheck="false"
+                           placeholder="DELETE" data-delete-confirm-input
+                           aria-describedby="deleteAccountHelp">
+                    <div class="form-text" id="deleteAccountHelp">The word must match exactly, in capitals.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger" data-delete-confirm-submit disabled>
+                        Delete account
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

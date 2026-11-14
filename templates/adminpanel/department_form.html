@@ -1,0 +1,53 @@
+<!--
+  AI Citation
+  Description: Create/edit form for departments.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 6: Department create/edit form with validation."
+-->
+{% extends "adminpanel/base_admin.html" %}
+
+{% block title %}{{ form_title }} | UVA Books{% endblock %}
+{% block page_title %}{{ form_title }}{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">{{ form_title }}</h1>
+        <p class="page-header__subtitle">{{ form_subtitle }}</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <form method="post" novalidate data-loading>
+            {% csrf_token %}
+            <div class="app-card">
+                <div class="app-card__body">
+                    {% include "components/_form_errors.html" with form=form %}
+                    {% for field in form %}
+                    {% include "components/_form_field.html" with field=field %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="form-actions mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check2" aria-hidden="true"></i>Save department
+                </button>
+                <a class="btn btn-outline-secondary" href="{% url cancel_url_name %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+    <div class="col-12 col-lg-5">
+        <div class="app-card">
+            <div class="app-card__body">
+                <h2 class="h6">Department abbreviations</h2>
+                <p class="small text-muted mb-0">
+                    The abbreviation is what students see on course badges, so keep it short
+                    and uppercase (for example <strong>CS</strong> or <strong>APMA</strong>).
+                    Departments that still have courses cannot be deleted.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

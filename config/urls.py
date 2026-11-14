@@ -1,3 +1,12 @@
+# =============================================================================
+# AI Citation
+# Description: Root URL configuration. Account settings live at /profile/,
+#              allauth at /accounts/, custom administration at /manage/.
+# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+# Prompt Summary: "Phase 1/2/6: wire the centralized app shell to account
+#                  settings, Google OAuth and the custom admin routes."
+# =============================================================================
+
 """
 MASTER (uppermost) URL configuration for config project.
 
@@ -16,17 +25,22 @@ Including another URLconf
 """
 
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
 
-    # 11/04 9:52 (Wed.) - add allauth URLs
-    # (this creates "/accounts/login/ and /accounts/google/login/callback/" routes)
-    path('accounts/', include('apps.accounts.urls')),    # place this FIRST so our custom edit account views overrides any default allauth views.
+    # 1. Our account routes are mounted at the root so the public contract is
+    #    /profile/ (not /accounts/profile/). allauth keeps its own namespace.
+    path('', include('apps.accounts.urls')),
+
+    # 2. allauth URLs: /accounts/login/, /accounts/logout/, Google callback, ...
     path('accounts/', include('allauth.urls')),
 
-    # 1. 11/4 Connect App-Specific URL-(lists)
+    # 3. Custom administration screens, separate from django.contrib.admin.
+    path('manage/', include('apps.adminpanel.urls')),
+
+    # 4. App-specific URL lists.
     path('', include('apps.marketplace.urls')),     # homepage goes here
     path('catalog/', include('apps.catalog.urls')),
     path('messaging/', include('apps.messaging.urls')),

@@ -1,4 +1,12 @@
+# =============================================================================
+# AI Citation
+# Description: Account settings routes mounted at the project root.
+# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+# Prompt Summary: "Phase 2: expose /profile/, /profile/edit/ and /profile/delete/ for the accounts app."
+# =============================================================================
+
 from django.urls import path
+
 from . import views
 
 app_name = 'accounts'

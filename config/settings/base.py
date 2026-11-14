@@ -1,3 +1,11 @@
+# =============================================================================
+# AI Citation
+# Description: Shared Django settings. Extended on 2026-11-06 with the project
+#              static directory, Bootstrap message tags and the adminpanel app.
+# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+# Prompt Summary: "Phase 1/6: serve the centralized CSS/JS and register the custom admin app."
+# =============================================================================
+
 """
 Django settings for config project.
 
@@ -11,7 +19,9 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+
 import environ
+from django.contrib.messages import constants as message_constants
 
 # 1. Setup environment variables
 env = environ.Env()
@@ -48,6 +58,8 @@ INSTALLED_APPS = [
     'apps.catalog.apps.CatalogConfig',
     'apps.marketplace.apps.MarketplaceConfig',
     'apps.messaging.apps.MessagingConfig',
+    # Custom /manage/ administration screens (no database models of its own).
+    'apps.adminpanel.apps.AdminPanelConfig',
 
     # 11/03 Django Allauth + Google Auth
     "django.contrib.sites",
@@ -96,9 +108,18 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
-# 11/04 
-# Code for a custom SocialAccountAdapter that auto-adds address_id and phone_number when the Google-OAuth auto-inserts a User record 
+# 11/04
+# Code for a custom SocialAccountAdapter that auto-adds address_id and phone_number when the Google-OAuth auto-inserts a User record
 SOCIALACCOUNT_ADAPTER = 'apps.accounts.adapters.CustomSocialAccountAdapter'
+
+# 11/06 - Local signup is closed: only the OAuth adapter can satisfy the legacy
+# NOT NULL address/phone columns. Existing users can still log in locally.
+ACCOUNT_ADAPTER = 'apps.accounts.adapters.CustomAccountAdapter'
+
+# 11/06 - Style the allauth login form with the project's Bootstrap widgets.
+ACCOUNT_FORMS = {
+    'login': 'apps.accounts.forms.LoginForm',
+}
 
 
 
@@ -175,8 +196,19 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+# 05. Absolute path is required: pages live at nested URLs such as
+#     /manage/courses/, so a relative "static/" would resolve incorrectly.
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# 06. Project-level static assets (variables.css, styles.css, base.js, ...).
+#     STATIC_ROOT is only the collectstatic target; runserver serves from here.
+STATICFILES_DIRS = [BASE_DIR / "static"]
+
+# 07. Map Django's ERROR level onto Bootstrap 5's alert-danger class.
+MESSAGE_TAGS = {
+    message_constants.ERROR: 'danger',
+}
 
 
 # Email

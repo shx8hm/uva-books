@@ -1,0 +1,95 @@
+<!--
+  AI Citation
+  Description: Seller My Listings table with derived status/date/price filtering,
+               sorting, pagination, CSV export and row actions.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+  Prompt Summary: "Phase 4: /listings/my/ table with derived Available/Pending/
+                  Sold status and Download My Listings as CSV."
+-->
+{% extends "base.html" %}
+
+{% block title %}My Listings | UVA Books{% endblock %}
+{% block page_title %}My Listings{% endblock %}
+
+{% block content %}
+{% url 'marketplace:my_listings' as my_listings_url %}
+{% url 'marketplace:listing_create' as create_url %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">My listings</h1>
+        <p class="page-header__subtitle">
+            {{ page_obj.paginator.count }} listing{{ page_obj.paginator.count|pluralize }} in this view.
+        </p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-outline-secondary" href="{% url 'marketplace:my_listings_csv' %}{% querystring %}">
+            <i class="bi bi-download" aria-hidden="true"></i>Download My Listings as CSV
+        </a>
+        <a class="btn btn-primary" href="{{ create_url }}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>New Listing
+        </a>
+    </div>
+</div>
+
+<form method="get" class="app-card filter-bar mb-3" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-3">
+            <label class="form-label" for="myListingStatus">Status</label>
+            <select class="form-select" id="myListingStatus" name="status">
+                {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label" for="myListingSort">Sort by</label>
+            <select class="form-select" id="myListingSort" name="sort">
+                {% for value, label in sort_choices %}
+                <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-6 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">
+                <i class="bi bi-funnel" aria-hidden="true"></i>Apply
+            </button>
+            <a class="btn btn-outline-secondary" href="{{ my_listings_url }}">Reset</a>
+        </div>
+    </div>
+</form>
+
+{% if listings %}
+<div class="app-card app-card--table">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Book</th>
+                    <th scope="col">Course</th>
+                    <th scope="col">Price</th>
+                    <th scope="col">Condition</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Listed</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for listing in listings %}
+                {% include "marketplace/_my_listing_row.html" with listing=listing %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "components/_pagination.html" %}
+{% else %}
+<div class="app-card">
+    {% if status_filter %}
+    {% include "components/_empty_state.html" with empty_icon="bi-funnel" empty_title="No listings match this status" empty_text="Clear the status filter to see all of your listings." empty_action_url=my_listings_url empty_action_label="Clear filter" %}
+    {% else %}
+    {% include "components/_empty_state.html" with empty_icon="bi-tags" empty_title="You have no listings yet" empty_text="Create a listing to start selling course materials." empty_action_url=create_url empty_action_label="Create a listing" empty_action_icon="bi-plus-lg" %}
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

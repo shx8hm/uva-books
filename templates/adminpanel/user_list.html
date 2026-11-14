@@ -1,0 +1,151 @@
+<!--
+  AI Citation
+  Description: User management table with search, role/status filters, suspend
+               and soft-delete actions, and distinct Deleted/Suspended states.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06;
+                  updated 2026-11-07 for the approved User.deleted_at schema.
+  Prompt Summary: "Phase 6 + soft-delete follow-up: user table distinguishes
+                  Active, Suspended and Deleted accounts."
+-->
+{% extends "adminpanel/base_admin.html" %}
+
+{% block title %}Manage Users | UVA Books{% endblock %}
+{% block page_title %}Manage Users{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Users</h1>
+        <p class="page-header__subtitle">{{ page_obj.paginator.count }} account{{ page_obj.paginator.count|pluralize }} registered.</p>
+    </div>
+</div>
+
+<form method="get" class="app-card filter-bar mb-3" role="search">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+            <label class="form-label" for="userSearch">Search</label>
+            <input type="search" class="form-control" id="userSearch" name="q"
+                   value="{{ search_query }}" placeholder="Name, username or email">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label" for="userStatus">Status</label>
+            <select class="form-select" id="userStatus" name="status">
+                <option value="">All</option>
+                <option value="active" {% if selected_status == "active" %}selected{% endif %}>Active</option>
+                <option value="suspended" {% if selected_status == "suspended" %}selected{% endif %}>Suspended</option>
+                <option value="deleted" {% if selected_status == "deleted" %}selected{% endif %}>Deleted</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label" for="userRole">Role</label>
+            <select class="form-select" id="userRole" name="role">
+                <option value="">All</option>
+                <option value="admin" {% if selected_role == "admin" %}selected{% endif %}>Administrator</option>
+                <option value="user" {% if selected_role == "user" %}selected{% endif %}>Student</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">
+                <i class="bi bi-funnel" aria-hidden="true"></i>Apply filters
+            </button>
+            <a class="btn btn-outline-secondary" href="{% url 'adminpanel:user_list' %}">Reset</a>
+        </div>
+    </div>
+</form>
+
+{% if users_list %}
+<div class="app-card app-card--table">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">User</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Listings</th>
+                    <th scope="col">Joined</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for account in users_list %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            {% include "components/_avatar.html" with account=account avatar_class="avatar--sm" %}
+                            <div>
+                                <div class="fw-semibold">{{ account.get_full_name|default:account.username }}</div>
+                                <div class="text-muted small">@{{ account.username }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="small">{{ account.email }}</td>
+                    <td>
+                        {% if account.is_admin or account.is_superuser %}
+                        {% include "components/_status_badge.html" with label="Administrator" tone="info" %}
+                        {% else %}
+                        {% include "components/_status_badge.html" with label="Student" tone="neutral" %}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if account.deleted_at %}
+                        {% include "components/_status_badge.html" with label="Deleted" tone="danger" %}
+                        {% elif not account.is_active %}
+                        {% include "components/_status_badge.html" with label="Suspended" tone="warning" %}
+                        {% else %}
+                        {% include "components/_status_badge.html" with label="Active" tone="success" %}
+                        {% endif %}
+                    </td>
+                    <td>{{ account.listing_count }}</td>
+                    <td class="small text-muted">{{ account.date_joined|date:"M j, Y" }}</td>
+                    <td class="text-end text-nowrap">
+                        {% if account.deleted_at %}
+                        <span class="text-muted small">Deleted</span>
+                        {% elif account.pk == request.user.pk %}
+                        <span class="text-muted small">This is you</span>
+                        {% else %}
+                        {% if account.is_active %}
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-admin-confirm
+                                data-action="{% url 'adminpanel:user_toggle_active' account.pk %}"
+                                data-title="Suspend user"
+                                data-message="Suspend {{ account.username }}? They will not be able to sign in until reactivated."
+                                data-confirm-label="Suspend"
+                                data-confirm-class="btn-warning"
+                                aria-label="Suspend {{ account.username }}">
+                            <i class="bi bi-pause-circle" aria-hidden="true"></i>
+                        </button>
+                        {% else %}
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-admin-confirm
+                                data-action="{% url 'adminpanel:user_toggle_active' account.pk %}"
+                                data-title="Reactivate user"
+                                data-message="Reactivate {{ account.username }}? They will be able to sign in again."
+                                data-confirm-label="Reactivate"
+                                data-confirm-class="btn-primary"
+                                aria-label="Reactivate {{ account.username }}">
+                            <i class="bi bi-play-circle" aria-hidden="true"></i>
+                        </button>
+                        {% endif %}
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-admin-confirm
+                                data-action="{% url 'adminpanel:user_delete' account.pk %}"
+                                data-title="Soft-delete user"
+                                data-message="Soft-delete {{ account.username }}? The account will be deactivated, cannot sign in again, and its marketplace history is preserved."
+                                data-confirm-label="Soft delete"
+                                aria-label="Soft-delete {{ account.username }}">
+                            <i class="bi bi-person-x" aria-hidden="true"></i>
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "components/_pagination.html" %}
+{% else %}
+<div class="app-card">
+    {% include "components/_empty_state.html" with empty_icon="bi-people" empty_title="No users found" empty_text="Try a different search, role or status filter." %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+<!--
+  AI Citation
+  Description: One cart line item card with placeholder media, course badges,
+               quantity/line total and a POST-only remove action.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+  Prompt Summary: "Phase 4: modular cart item card with remove form."
+-->
+<div class="app-card mb-3">
+    <div class="app-card__body d-flex flex-column flex-sm-row gap-3 align-items-sm-center">
+        <span class="table-thumb flex-shrink-0" aria-hidden="true">
+            <i class="bi {% if cart_listing.listing.material.book %}bi-book{% else %}bi-box{% endif %}"></i>
+        </span>
+
+        <div class="flex-grow-1 min-w-0">
+            <div class="d-flex flex-wrap gap-1 mb-1">
+                {% include "components/_course_badges.html" with material=cart_listing.listing.material %}
+            </div>
+            <a class="fw-semibold text-brand" href="{% url 'marketplace:listing_detail' cart_listing.listing.pk %}">
+                {% include "components/_material_label.html" with material=cart_listing.listing.material %}
+            </a>
+            <div class="small text-muted mt-1">
+                {% include "components/_status_badge.html" with label=cart_listing.listing.get_listing_condition_display tone=cart_listing.condition_tone %}
+                <span class="ms-1">${{ cart_listing.listing.unit_price }} &times; {{ cart_listing.quantity }}</span>
+            </div>
+        </div>
+
+        <div class="text-sm-end">
+            <div class="price-text fs-5">${{ cart_listing.line_total }}</div>
+            <form method="post" action="{% url 'marketplace:cart_remove' cart_listing.listing.pk %}" class="mt-1">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>Remove
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+/* =============================================================================
+ * AI Citation
+ * Description: Canonical design tokens for UVA Books. This is the only file
+ *              where raw color, spacing, radius, shadow and type values live.
+ * Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+ * Prompt Summary: "Phase 1: establish the global design system (navy sidebar,
+ *                  vibrant orange accents, light gray background) and keep every
+ *                  design token in a single variables.css per the DRY rules."
+ * ========================================================================== */
+
+/* 1. A single :root block is the source of truth for the whole UI. Component
+ *    stylesheets and templates must reference these names, never raw hex. */
+:root {
+    /* Brand ---------------------------------------------------------------- */
+    --color-primary: #f97316;
+    --color-primary-hover: #ea580c;
+    --color-primary-soft: #ffedd5;
+    --color-primary-text: #c2410c;
+
+    /* Sidebar -------------------------------------------------------------- */
+    --color-navy: #1e293b;
+    --color-navy-soft: #334155;
+    --color-navy-text: #cbd5e1;
+    --color-navy-muted: #94a3b8;
+
+    /* Surfaces ------------------------------------------------------------- */
+    --color-bg: #f8fafc;
+    --color-surface: #ffffff;
+    --color-surface-muted: #f1f5f9;
+    --color-border: #e2e8f0;
+
+    /* Text ----------------------------------------------------------------- */
+    --color-text: #0f172a;
+    --color-text-muted: #64748b;
+
+    /* Semantic ------------------------------------------------------------- */
+    --color-success: #166534;
+    --color-success-soft: #dcfce7;
+    --color-warning: #92400e;
+    --color-warning-soft: #fef3c7;
+    --color-danger: #b91c1c;
+    --color-danger-soft: #fee2e2;
+    --color-info: #0369a1;
+    --color-info-soft: #e0f2fe;
+    --color-neutral: #475569;
+
+    /* Effects -------------------------------------------------------------- */
+    --color-focus-ring: rgba(249, 115, 22, 0.25);
+    --color-danger-ring: rgba(185, 28, 28, 0.2);
+    --color-backdrop: rgba(15, 23, 42, 0.55);
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+
+    /* Layout --------------------------------------------------------------- */
+    --sidebar-width: 250px;
+    --topbar-height: 64px;
+
+    /* Shape ---------------------------------------------------------------- */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-pill: 999px;
+
+    /* Typography ----------------------------------------------------------- */
+    --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+    /* Motion --------------------------------------------------------------- */
+    --transition-fast: 150ms ease;
+}

@@ -1,0 +1,23 @@
+<!--
+  AI Citation
+  Description: One labelled Django form field with help text and inline errors.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Show inline validation errors directly under the respective input fields."
+-->
+{% if field.field.widget.input_type == "checkbox" %}
+<div class="form-check mb-3 {% if field.errors %}form-field--error{% endif %}">
+    {{ field }}
+    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% if field.help_text %}<div class="form-text" id="{{ field.id_for_label }}_helptext">{{ field.help_text }}</div>{% endif %}
+    {% for error in field.errors %}<div class="invalid-feedback d-block" role="alert">{{ error }}</div>{% endfor %}
+</div>
+{% else %}
+<div class="mb-3 {% if field.errors %}form-field--error{% endif %}">
+    <label class="form-label" for="{{ field.id_for_label }}">
+        {{ field.label }}{% if field.field.required %}<span class="required-mark" aria-hidden="true">*</span>{% endif %}
+    </label>
+    {{ field }}
+    {% if field.help_text %}<div class="form-text" id="{{ field.id_for_label }}_helptext">{{ field.help_text }}</div>{% endif %}
+    {% for error in field.errors %}<div class="invalid-feedback d-block" role="alert">{{ error }}</div>{% endfor %}
+</div>
+{% endif %}

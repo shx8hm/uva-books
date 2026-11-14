@@ -1,0 +1,34 @@
+<!--
+  AI Citation
+  Description: One left-pane conversation row with avatar, name, latest snippet,
+               active highlight and session-derived unread emphasis.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+  Prompt Summary: "Phase 5: conversation list item with latest message and unread bolding."
+-->
+<a class="conversation-item {% if active_partner and conversation.partner.pk == active_partner.pk %}is-active{% endif %}"
+   href="{% url 'messaging:conversation' conversation.partner.pk %}"
+   {% if active_partner and conversation.partner.pk == active_partner.pk %}aria-current="page"{% endif %}>
+    {% include "components/_avatar.html" with account=conversation.partner avatar_class="avatar--sm" %}
+
+    <div class="conversation-item__body">
+        <div class="conversation-item__meta">
+            <span class="conversation-item__name text-truncate">
+                {{ conversation.partner.get_full_name|default:conversation.partner.username }}
+            </span>
+            {% if conversation.is_unread %}
+            <span class="conversation-unread-dot" aria-label="Unread messages"></span>
+            {% endif %}
+            {% if conversation.latest %}
+            <span class="conversation-item__time">{{ conversation.latest.timestamp|date:"M j" }}</span>
+            {% endif %}
+        </div>
+
+        {% if conversation.latest %}
+        <div class="conversation-item__snippet {% if conversation.is_unread %}is-unread{% endif %}">
+            {% if conversation.latest.sender_id == request.user.pk %}You: {% endif %}{{ conversation.latest.content|truncatechars:52 }}
+        </div>
+        {% else %}
+        <div class="conversation-item__snippet">No messages yet</div>
+        {% endif %}
+    </div>
+</a>

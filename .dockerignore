@@ -7,3 +7,7 @@ staticfiles/
 legacy_models_raw.py
 .git/
 .claude/
+sa-key.json
+*.pem
+*.key
+.env.*

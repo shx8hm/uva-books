@@ -1,0 +1,211 @@
+<!--
+  AI Citation
+  Description: Administration dashboard with four headline statistics, the
+               pending CatalogRequest review widget, recent listings and users.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06;
+                  updated 2026-11-07 for the approved CatalogRequest table.
+  Prompt Summary: "Phase 6 + follow-up: dashboard with four stat cards, pending
+                  catalog requests with Approve/Reject, and recent activity."
+-->
+{% extends "adminpanel/base_admin.html" %}
+
+{% block title %}Admin Dashboard | UVA Books{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Dashboard</h1>
+        <p class="page-header__subtitle">A quick read on users, inventory and marketplace activity.</p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-outline-secondary" href="{% url 'adminpanel:listing_list' %}">
+            <i class="bi bi-tags" aria-hidden="true"></i>Moderate listings
+        </a>
+        <a class="btn btn-primary" href="{% url 'adminpanel:material_create' %}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>New material
+        </a>
+    </div>
+</div>
+
+<!-- 1. Four headline cards, one row on desktop and two-up on tablets. -->
+<div class="row g-3 mb-4">
+    {% for stat in stats %}
+    <div class="col-12 col-sm-6 col-xl-3">
+        {% include "components/_stat_card.html" with stat=stat %}
+    </div>
+    {% endfor %}
+</div>
+
+{% if pending_transactions %}
+<div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2" role="status">
+    <span>
+        <i class="bi bi-hourglass-split me-2" aria-hidden="true"></i>
+        <strong>{{ pending_transactions }}</strong> transaction{{ pending_transactions|pluralize }} still need review.
+    </span>
+    <a class="btn btn-sm btn-warning" href="{% url 'adminpanel:transaction_list' %}?status=Proposed">Review transactions</a>
+</div>
+{% endif %}
+
+<!-- 2. Catalog Requests review queue. The table is unmanaged but the model is
+        mapped in apps.catalog.models.CatalogRequest. -->
+<div class="app-card app-card--table mb-4">
+    <div class="app-card__header">
+        <h2>
+            Catalog requests
+            {% if pending_catalog_request_count %}
+            <span class="status-pill status-pill--warning ms-2">{{ pending_catalog_request_count }} pending</span>
+            {% endif %}
+        </h2>
+        <a class="small" href="{% url 'adminpanel:catalog_request_list' %}">View all</a>
+    </div>
+
+    {% if pending_catalog_requests %}
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Requested material</th>
+                    <th scope="col">Requester</th>
+                    <th scope="col">Submitted</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for catalog_request in pending_catalog_requests %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ catalog_request.title }}</div>
+                        {% if catalog_request.isbn %}
+                        <div class="text-muted small">ISBN {{ catalog_request.isbn }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="small">
+                        <div>{{ catalog_request.requester.get_full_name|default:catalog_request.requester.username }}</div>
+                        <div class="text-muted">{{ catalog_request.requester.email }}</div>
+                    </td>
+                    <td class="small text-muted">{{ catalog_request.created_at|date:"M j, Y" }}</td>
+                    <td class="text-end text-nowrap">
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-admin-confirm
+                                data-action="{% url 'adminpanel:catalog_request_approve' catalog_request.pk %}"
+                                data-title="Approve catalog request"
+                                data-message="Approve &quot;{{ catalog_request.title }}&quot;? The requester will see the request as Approved."
+                                data-confirm-label="Approve"
+                                data-confirm-class="btn-primary"
+                                aria-label="Approve request for {{ catalog_request.title }}">
+                            <i class="bi bi-check-lg" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-admin-confirm
+                                data-action="{% url 'adminpanel:catalog_request_reject' catalog_request.pk %}"
+                                data-title="Reject catalog request"
+                                data-message="Reject &quot;{{ catalog_request.title }}&quot;? The requester will see the request as Rejected."
+                                data-confirm-label="Reject"
+                                data-confirm-class="btn-danger"
+                                aria-label="Reject request for {{ catalog_request.title }}">
+                            <i class="bi bi-x-lg" aria-hidden="true"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    {% include "components/_empty_state.html" with empty_icon="bi-clipboard-check" empty_title="No pending catalog requests" empty_text="New material requests will appear here for review." %}
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <div class="app-card app-card--table h-100">
+            <div class="app-card__header">
+                <h2>Recent listings</h2>
+                <a class="small" href="{% url 'adminpanel:listing_list' %}">View all</a>
+            </div>
+            {% if recent_listings %}
+            <div class="table-responsive">
+                <table class="table app-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Book</th>
+                            <th scope="col">Seller</th>
+                            <th scope="col">Price</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for listing in recent_listings %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="table-thumb" aria-hidden="true"><i class="bi bi-book"></i></span>
+                                    <div>
+                                        <div class="fw-semibold">{% include "components/_material_label.html" with material=listing.material %}</div>
+                                        <div class="text-muted small">{{ listing.listing_date|date:"M j, Y" }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="small">{{ listing.seller.get_full_name|default:listing.seller.username }}</td>
+                            <td class="price-text">${{ listing.unit_price }}</td>
+                            <td>{% include "components/_status_badge.html" with label=listing.status_label tone=listing.status_tone %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            {% include "components/_empty_state.html" with empty_icon="bi-tags" empty_title="No listings yet" empty_text="New marketplace listings will appear here." %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <div class="app-card app-card--table h-100">
+            <div class="app-card__header">
+                <h2>Recent users</h2>
+                <a class="small" href="{% url 'adminpanel:user_list' %}">View all</a>
+            </div>
+            {% if recent_users %}
+            <div class="table-responsive">
+                <table class="table app-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">User</th>
+                            <th scope="col">Joined</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for account in recent_users %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% include "components/_avatar.html" with account=account avatar_class="avatar--sm" %}
+                                    <div>
+                                        <div class="fw-semibold">{{ account.get_full_name|default:account.username }}</div>
+                                        <div class="text-muted small">{{ account.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="small text-muted">{{ account.date_joined|date:"M j, Y" }}</td>
+                            <td>
+                                {% if account.deleted_at %}
+                                {% include "components/_status_badge.html" with label="Deleted" tone="danger" %}
+                                {% elif not account.is_active %}
+                                {% include "components/_status_badge.html" with label="Suspended" tone="warning" %}
+                                {% else %}
+                                {% include "components/_status_badge.html" with label="Active" tone="success" %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            {% include "components/_empty_state.html" with empty_icon="bi-people" empty_title="No users yet" empty_text="New accounts will appear here." %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

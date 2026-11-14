@@ -1,0 +1,97 @@
+<!--
+  AI Citation
+  Description: Fixed dark-navy navigation sidebar for buyers and sellers, with a
+               profile block pinned to the bottom and a mobile close control.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Prompt Summary: "Phase 1: create templates/includes/user_sidebar.html matching the mockup with grouped navigation and a pinned user profile."
+-->
+{% url 'marketplace:browse' as browse_url %}
+{% url 'marketplace:cart' as cart_url %}
+{% url 'marketplace:order_history' as orders_url %}
+{% url 'marketplace:my_listings' as my_listings_url %}
+{% url 'marketplace:listing_create' as create_listing_url %}
+{% url 'marketplace:seller_sales' as seller_sales_url %}
+{% url 'catalog:course_list' as courses_url %}
+{% url 'catalog:catalog_request_create' as request_material_url %}
+{% url 'messaging:inbox' as inbox_url %}
+{% url 'accounts:profile' as profile_url %}
+
+<aside class="app-sidebar" id="appSidebar" aria-label="Main navigation">
+    <button type="button" class="sidebar-close" data-sidebar-toggle aria-label="Close navigation">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+
+    {% include "components/_brand.html" with brand_class="brand--sidebar" %}
+
+    <nav class="sidebar-nav">
+        <p class="sidebar-nav__label">Marketplace</p>
+
+        <a class="sidebar-link {% if request.path == browse_url %}is-active{% endif %}"
+           href="{{ browse_url }}" {% if request.path == browse_url %}aria-current="page"{% endif %}>
+            <i class="bi bi-grid" aria-hidden="true"></i><span>Browse Books</span>
+        </a>
+
+        <a class="sidebar-link {% if request.path == cart_url or '/checkout/' in request.path %}is-active{% endif %}"
+           href="{{ cart_url }}" {% if request.path == cart_url or '/checkout/' in request.path %}aria-current="page"{% endif %}>
+            <i class="bi bi-bag" aria-hidden="true"></i><span>My Cart</span>
+        </a>
+
+        <a class="sidebar-link {% if request.path == orders_url %}is-active{% endif %}"
+           href="{{ orders_url }}" {% if request.path == orders_url %}aria-current="page"{% endif %}>
+            <i class="bi bi-receipt" aria-hidden="true"></i><span>My Orders</span>
+        </a>
+
+        <p class="sidebar-nav__label">Selling</p>
+
+        <a class="sidebar-link {% if request.path == my_listings_url %}is-active{% endif %}"
+           href="{{ my_listings_url }}" {% if request.path == my_listings_url %}aria-current="page"{% endif %}>
+            <i class="bi bi-tags" aria-hidden="true"></i><span>My Listings</span>
+        </a>
+
+        <a class="sidebar-link {% if request.path == create_listing_url %}is-active{% endif %}"
+           href="{{ create_listing_url }}" {% if request.path == create_listing_url %}aria-current="page"{% endif %}>
+            <i class="bi bi-plus-square" aria-hidden="true"></i><span>New Listing</span>
+        </a>
+
+        <a class="sidebar-link {% if request.path == seller_sales_url %}is-active{% endif %}"
+           href="{{ seller_sales_url }}" {% if request.path == seller_sales_url %}aria-current="page"{% endif %}>
+            <i class="bi bi-receipt-cutoff" aria-hidden="true"></i><span>Orders Received</span>
+        </a>
+
+        <p class="sidebar-nav__label">Explore</p>
+
+        <a class="sidebar-link {% if '/catalog/courses/' in request.path or '/catalog/materials/' in request.path %}is-active{% endif %}"
+           href="{{ courses_url }}" {% if '/catalog/courses/' in request.path or '/catalog/materials/' in request.path %}aria-current="page"{% endif %}>
+            <i class="bi bi-journal-bookmark" aria-hidden="true"></i><span>Course Catalog</span>
+        </a>
+
+        <a class="sidebar-link {% if request.path == request_material_url %}is-active{% endif %}"
+           href="{{ request_material_url }}" {% if request.path == request_material_url %}aria-current="page"{% endif %}>
+            <i class="bi bi-plus-circle" aria-hidden="true"></i><span>Request a Material</span>
+        </a>
+
+        <a class="sidebar-link {% if '/messaging/' in request.path %}is-active{% endif %}"
+           href="{{ inbox_url }}" {% if '/messaging/' in request.path %}aria-current="page"{% endif %}>
+            <i class="bi bi-chat-dots" aria-hidden="true"></i><span>Messages</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-user">
+        <div class="sidebar-user__identity">
+            {% include "components/_avatar.html" with account=user avatar_class="avatar--sm" %}
+            <div class="sidebar-user__meta">
+                <span class="sidebar-user__name">{{ user.get_full_name|default:user.username }}</span>
+                <span class="sidebar-user__email">{{ user.email }}</span>
+            </div>
+        </div>
+        <div class="sidebar-user__actions">
+            <a class="sidebar-icon-btn" href="{{ profile_url }}" aria-label="Account settings" title="Account settings">
+                <i class="bi bi-gear" aria-hidden="true"></i>
+            </a>
+            <button type="button" class="sidebar-icon-btn" data-bs-toggle="modal" data-bs-target="#logoutModal"
+                    aria-label="Log out" title="Log out">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+</aside>

@@ -1,0 +1,146 @@
+<!--
+  AI Citation
+  Description: Listing detail with placeholder media, seller card and contextual
+               admin / owner / buyer actions plus the Message Seller modal.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+  Prompt Summary: "Phase 4: /listings/<pk>/ with admin Manage Listings, owner
+                  Edit/Delete, or buyer Add to Cart and Message Seller."
+-->
+{% extends "base.html" %}
+
+{% block title %}Listing #{{ listing.pk }} | UVA Books{% endblock %}
+{% block page_title %}Listing #{{ listing.pk }}{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">
+            {% if is_admin %}
+            <a href="{% url 'adminpanel:listing_list' %}">Manage Listings</a>
+            {% elif is_owner %}
+            <a href="{% url 'marketplace:my_listings' %}">My Listings</a>
+            {% else %}
+            <a href="{% url 'marketplace:browse' %}">Browse Listings</a>
+            {% endif %}
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">Listing #{{ listing.pk }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <div class="listing-detail__media" aria-hidden="true">
+            <i class="bi {% if listing.material.book %}bi-book{% else %}bi-box{% endif %}"></i>
+            <span class="small">Cover image unavailable</span>
+        </div>
+        <div class="listing-detail__thumbs" aria-hidden="true">
+            <span class="listing-detail__thumb"><i class="bi bi-image"></i></span>
+            <span class="listing-detail__thumb"><i class="bi bi-image"></i></span>
+            <span class="listing-detail__thumb"><i class="bi bi-image"></i></span>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="d-flex flex-wrap gap-2 mb-2">
+            {% include "components/_status_badge.html" with label=listing.get_listing_condition_display tone=condition_tone_value %}
+            {% include "components/_status_badge.html" with label=status_label tone=status_tone %}
+        </div>
+
+        <h1 class="page-header__title">{% include "components/_material_label.html" with material=listing.material %}</h1>
+
+        <p class="text-muted mb-3">
+            {% if listing.material.book %}
+                {% for author_book in listing.material.book.author_books.all %}
+                {{ author_book.author }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                Author not listed
+                {% endfor %}
+            {% else %}
+            Non-book material
+            {% endif %}
+        </p>
+
+        <div class="listing-detail__price">${{ listing.unit_price }}</div>
+
+        <dl class="row small profile-details mb-3">
+            <dt class="col-sm-4">Course</dt>
+            <dd class="col-sm-8">
+                <div class="d-flex flex-wrap gap-1">
+                    {% include "components/_course_badges.html" with material=listing.material %}
+                </div>
+            </dd>
+
+            <dt class="col-sm-4">Listed</dt>
+            <dd class="col-sm-8">{{ listing.listing_date|date:"F j, Y" }}</dd>
+
+            <dt class="col-sm-4">Quantity</dt>
+            <dd class="col-sm-8">{{ listing.quantity }}</dd>
+
+            {% if listing.material.book %}
+            <dt class="col-sm-4">ISBN</dt>
+            <dd class="col-sm-8">{{ listing.material.book.isbn }}</dd>
+            {% endif %}
+        </dl>
+
+        <h2 class="h6">Description</h2>
+        <p class="text-muted">{{ listing.description|linebreaksbr }}</p>
+
+        <div class="app-card mb-4">
+            <div class="app-card__body d-flex align-items-center gap-3">
+                {% include "components/_avatar.html" with account=listing.seller avatar_class="avatar--lg" %}
+                <div class="min-w-0">
+                    <div class="fw-semibold">{{ listing.seller.get_full_name|default:listing.seller.username }}</div>
+                    <div class="small text-muted">
+                        @{{ listing.seller.username }} &middot; Seller since {{ listing.seller.date_joined|date:"F Y" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            {% if is_admin %}
+            <a class="btn btn-primary" href="{% url 'adminpanel:listing_list' %}">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>Manage Listings
+            </a>
+            {% elif is_owner %}
+            <a class="btn btn-outline-primary" href="{% url 'marketplace:listing_edit' listing.pk %}">
+                <i class="bi bi-pencil" aria-hidden="true"></i>Edit Listing
+            </a>
+            <a class="btn btn-outline-danger" href="{% url 'marketplace:listing_delete' listing.pk %}">
+                <i class="bi bi-trash3" aria-hidden="true"></i>Delete Listing
+            </a>
+            {% if status_label == "Sold" %}
+            <a class="btn btn-outline-secondary" href="{% url 'marketplace:seller_sales' %}">
+                <i class="bi bi-receipt" aria-hidden="true"></i>View Sales
+            </a>
+            {% endif %}
+            {% elif user.is_authenticated %}
+                {% if is_available %}
+                <form method="post" action="{% url 'marketplace:cart_add' listing.pk %}" data-loading>
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-bag-plus" aria-hidden="true"></i>Add to Cart
+                    </button>
+                </form>
+                {% else %}
+                <button type="button" class="btn btn-secondary" disabled>
+                    {% if status_label == "Sold" %}Sold out{% else %}Purchase pending{% endif %}
+                </button>
+                {% endif %}
+                <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal"
+                        data-bs-target="#messageSellerModal">
+                    <i class="bi bi-chat-dots" aria-hidden="true"></i>Message Seller
+                </button>
+            {% else %}
+            <a class="btn btn-primary" href="{% url 'account_login' %}?next={{ request.path|urlencode }}">
+                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Sign in to buy or message
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated and not is_owner and not is_admin %}
+{% include "marketplace/_message_seller_modal.html" with listing=listing %}
+{% endif %}
+{% endblock %}

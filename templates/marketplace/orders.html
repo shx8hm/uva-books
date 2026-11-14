@@ -1,0 +1,81 @@
+<!--
+  AI Citation
+  Description: Buyer order history with search, status filter dropdown,
+               All/Pending/Completed/Cancelled tabs, pagination and order rows.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08;
+                  updated 2026-11-14 for search/filter/pagination.
+  Prompt Summary: "Phase 4: /orders/ transaction history with status filter tabs.
+                  UI revision: search by order ID/book title, shared filter bar
+                  and 10-row pagination."
+-->
+{% extends "base.html" %}
+
+{% block title %}My Orders | UVA Books{% endblock %}
+{% block page_title %}My Orders{% endblock %}
+
+{% block content %}
+{% url 'marketplace:order_history' as orders_url %}
+{% url 'marketplace:browse' as browse_url %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">My orders</h1>
+        <p class="page-header__subtitle">Track the materials you have purchased.</p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-outline-secondary" href="{{ browse_url }}">
+            <i class="bi bi-grid" aria-hidden="true"></i>Browse Listings
+        </a>
+    </div>
+</div>
+
+{% include "components/_filter_bar.html" with search_query=search_query status_choices=status_choices selected_status=selected_status reset_url=orders_url search_label="Search orders" search_placeholder="Search by order ID or book title..." status_label="Status" %}
+
+<ul class="nav nav-tabs mb-3" aria-label="Order status">
+    {% for tab in status_tabs %}
+    <li class="nav-item">
+        <a class="nav-link {% if selected_status == tab.key %}active{% endif %}"
+           href="{{ orders_url }}?status={{ tab.key }}{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}"
+           {% if selected_status == tab.key %}aria-current="page"{% endif %}>
+            {{ tab.label }} <span class="badge rounded-pill text-bg-light ms-1">{{ tab.count }}</span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+
+{% if orders %}
+<div class="app-card app-card--table">
+    <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Order</th>
+                    <th scope="col">Item</th>
+                    <th scope="col">Seller</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Total</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                {% include "marketplace/_order_row.html" with order=order %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "components/_pagination.html" %}
+{% else %}
+<div class="app-card">
+    {% if search_query %}
+    {% include "components/_empty_state.html" with empty_icon="bi-search" empty_title="No orders found matching your search" empty_text="Try a different order number or book title, or clear the search and filters." empty_action_url=orders_url empty_action_label="Clear filters" %}
+    {% elif selected_status == "all" %}
+    {% include "components/_empty_state.html" with empty_icon="bi-receipt" empty_title="No orders yet" empty_text="When you complete a checkout, your order will appear here." empty_action_url=browse_url empty_action_label="Browse Listings" empty_action_icon="bi-grid" %}
+    {% else %}
+    {% include "components/_empty_state.html" with empty_icon="bi-receipt" empty_title="No orders in this tab" empty_text="Try another status tab or view all of your orders." empty_action_url=orders_url empty_action_label="View all orders" %}
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

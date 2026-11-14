@@ -1,0 +1,114 @@
+<!--
+  AI Citation
+  Description: Public Browse Listings page with condition/price filters, search,
+               sorting, paginated listing cards and friendly empty state.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+  Prompt Summary: "Phase 4: /listings/browse/ grid excluding the shopper's own
+                  listings, with reusable listing cards and retained filters."
+-->
+{% extends "base.html" %}
+
+{% block title %}Browse Listings | UVA Books{% endblock %}
+{% block page_title %}Browse Listings{% endblock %}
+
+{% block content %}
+{% url 'marketplace:browse' as browse_url %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Browse listings</h1>
+        <p class="page-header__subtitle">
+            {{ page_obj.paginator.count }} listing{{ page_obj.paginator.count|pluralize }} available.
+        </p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-outline-secondary" href="{% url 'catalog:course_list' %}">
+            <i class="bi bi-journal-bookmark" aria-hidden="true"></i>Browse courses
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-3">
+        <form method="get" class="app-card filter-bar" role="search">
+            <div class="mb-3">
+                <label class="form-label" for="listingSearch">Search</label>
+                <input type="search" class="form-control" id="listingSearch" name="q"
+                       value="{{ search_query }}" placeholder="Title or course">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="listingDepartment">Subject</label>
+                <select class="form-select" id="listingDepartment" name="dept">
+                    <option value="">All subjects</option>
+                    {% for department in departments %}
+                    <option value="{{ department.pk }}"
+                            {% if selected_department == department.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ department.department_abbr }} &mdash; {{ department.department_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <fieldset class="mb-3">
+                <legend class="form-label">Condition</legend>
+                {% for value, label in conditions %}
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="condition"
+                           value="{{ value }}" id="condition-{{ forloop.counter }}"
+                           {% if value in selected_conditions %}checked{% endif %}>
+                    <label class="form-check-label" for="condition-{{ forloop.counter }}">{{ label }}</label>
+                </div>
+                {% endfor %}
+            </fieldset>
+
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label" for="minPrice">Min price</label>
+                    <input type="number" class="form-control" id="minPrice" name="min_price"
+                           min="0" step="0.01" value="{{ min_price_value }}" placeholder="$0">
+                </div>
+                <div class="col-6">
+                    <label class="form-label" for="maxPrice">Max price</label>
+                    <input type="number" class="form-control" id="maxPrice" name="max_price"
+                           min="0" step="0.01" value="{{ max_price_value }}" placeholder="$100">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="listingSort">Sort by</label>
+                <select class="form-select" id="listingSort" name="sort">
+                    <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest</option>
+                    <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Oldest</option>
+                    <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price: Low-High</option>
+                    <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price: High-Low</option>
+                </select>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel" aria-hidden="true"></i>Apply filters
+                </button>
+                <a class="btn btn-outline-secondary" href="{{ browse_url }}">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-12 col-lg-9">
+        {% if listings %}
+        <div class="row g-4">
+            {% for listing in listings %}
+            <div class="col-12 col-md-6 col-xl-4">
+                {% include "components/_listing_card.html" with listing=listing %}
+            </div>
+            {% endfor %}
+        </div>
+        {% include "components/_pagination.html" %}
+        {% else %}
+        <div class="app-card">
+            {% include "components/_empty_state.html" with empty_icon="bi-bag-x" empty_title="No listings found" empty_text="Try a different search, condition or price range, or clear the filters." empty_action_url=browse_url empty_action_label="Clear filters" %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
