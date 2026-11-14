@@ -2,11 +2,15 @@
 # AI Citation
 # Description: Marketplace views: landing, browse listings, my listings + CSV,
 #              listing CRUD/detail/message (AJAX), cart, transactional checkout,
-#              buyer order history and the seller's Orders Received view.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+#              buyer order history and the seller's per-seller Orders Received
+#              view with payment confirmation.
+# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08;
+#                  updated 2026-11-14 for PlacedOrders seller payment tracking.
 # Prompt Summary: "Phase 4/5: marketplace routes, derived listing status,
 #                  transactional checkout_cart, seller sales, and the listing
-#                  modal's AJAX message-to-Inbox handoff."
+#                  modal's AJAX message-to-Inbox handoff. Phase 4 update: read
+#                  Seller Orders Received from PlacedOrders and mark a seller's
+#                  share Paid."
 # =============================================================================
 
 import csv
@@ -37,7 +41,7 @@ from apps.messaging.forms import MessageForm
 from apps.messaging.models import Message
 
 from .forms import ListingForm
-from .models import Cart, CartListing, Listing, Transaction
+from .models import Cart, CartListing, Listing, PlacedOrder, Transaction
 
 BROWSE_PAGE_SIZE = 12
 TABLE_PAGE_SIZE = 20
@@ -858,12 +862,13 @@ class OrderDetailView(LoginRequiredMixin, DetailView):
 # Seller orders received
 # =============================================================================
 class SellerSalesView(LoginRequiredMixin, ListView):
-    """15. Submitted/paid orders containing the signed-in seller's listings.
+    """15. Per-seller placed orders for the current seller.
 
-    A cart may mix several sellers. The transaction query uses DISTINCT so a
-    seller with multiple lines in one cart sees one order card, and the view
-    filters each cart's lines down to the current seller before computing the
-    seller's own total.
+    PlacedOrders is the source of truth now: the checkout procedure creates one
+    row per (transaction, seller), and the database trigger promotes the parent
+    Transaction to Paid after every seller confirms. A cart may contain several
+    sellers' listings, so each card still filters the transaction's cart lines
+    down to the current seller before computing the seller's own total.
     """
 
     template_name = "marketplace/seller_sales.html"
@@ -872,27 +877,35 @@ class SellerSalesView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return (
-            Transaction.objects.filter(
-                status__in=[
+            PlacedOrder.objects.filter(
+                seller=self.request.user,
+                transaction__status__in=[
                     Transaction.Status.SUBMITTED,
                     Transaction.Status.PAID,
                 ],
-                cart__cart_listings__listing__seller=self.request.user,
             )
-            .select_related("buyer", "cart")
-            .prefetch_related("cart__cart_listings__listing__material__book")
-            .distinct()
-            .order_by("-date_time", "-transaction_id")
+            .select_related("transaction__buyer", "transaction__cart")
+            .prefetch_related(
+                "transaction__cart__cart_listings__listing__material__book"
+            )
+            .order_by("-transaction__date_time", "-transaction_id")
         )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        payment_tones = {
+            PlacedOrder.OrderStatus.UNPAID: "warning",
+            PlacedOrder.OrderStatus.PAID: "success",
+            PlacedOrder.OrderStatus.CANCELLED: "danger",
+        }
 
-        for order in context["orders"]:
+        for placed_order in context["orders"]:
             seller_items = []
             seller_total = Decimal("0.00")
 
-            for cart_listing in order.cart.cart_listings.all():
+            for cart_listing in (
+                placed_order.transaction.cart.cart_listings.all()
+            ):
                 if cart_listing.listing.seller_id != self.request.user.pk:
                     continue
                 cart_listing.line_total = (
@@ -901,13 +914,48 @@ class SellerSalesView(LoginRequiredMixin, ListView):
                 seller_items.append(cart_listing)
                 seller_total += cart_listing.line_total
 
-            order.seller_items = seller_items
-            order.seller_total = seller_total
-            order.display_status = order.get_status_display()
-            order.status_badge_tone = (
-                "warning"
-                if order.status == Transaction.Status.SUBMITTED
-                else "success"
+            placed_order.seller_items = seller_items
+            placed_order.seller_total = seller_total
+            placed_order.payment_status_label = (
+                placed_order.get_order_status_display()
+            )
+            placed_order.payment_status_tone = payment_tones.get(
+                placed_order.order_status,
+                "neutral",
             )
 
         return context
+
+
+@login_required
+@require_POST
+def mark_placed_order_paid(request, placed_order_id):
+    """15a. Confirm one seller's share as paid; the DB trigger handles the rest.
+
+    The seller filter prevents one seller from changing another seller's row.
+    Limiting the parent status to Submitted/Paid matches the Orders Received
+    page and avoids reviving a cancelled transaction.
+    """
+    placed_order = get_object_or_404(
+        PlacedOrder,
+        pk=placed_order_id,
+        seller=request.user,
+        transaction__status__in=[
+            Transaction.Status.SUBMITTED,
+            Transaction.Status.PAID,
+        ],
+    )
+
+    if placed_order.order_status == PlacedOrder.OrderStatus.UNPAID:
+        placed_order.order_status = PlacedOrder.OrderStatus.PAID
+        placed_order.save(update_fields=["order_status"])
+        messages.success(
+            request,
+            f"Order #{placed_order.transaction_id} marked as paid.",
+        )
+    elif placed_order.order_status == PlacedOrder.OrderStatus.PAID:
+        messages.info(request, "This order is already marked as paid.")
+    else:
+        messages.error(request, "This order cannot be marked as paid.")
+
+    return redirect("marketplace:seller_sales")

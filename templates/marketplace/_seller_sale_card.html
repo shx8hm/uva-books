@@ -1,22 +1,27 @@
 <!--
   AI Citation
-  Description: One seller Orders Received card: buyer/status/total header,
-               seller-only line items, and Message Buyer action.
-  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+  Description: One seller Orders Received card: buyer/payment-status/total
+               header, seller-only line items, and payment/message actions.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08;
+                  updated 2026-11-14 for PlacedOrders payment tracking.
   Prompt Summary: "Seller fulfillment: show only the seller's CartListing lines
-                  and total, with a link to message the buyer."
+                  and total, with a link to message the buyer. Phase 4 update:
+                  show Unpaid/Paid and a Mark as Paid form."
 -->
 <div class="app-card mb-3">
     <div class="app-card__header flex-wrap gap-2">
         <div>
-            <div class="fw-semibold">Order #{{ order.pk }}</div>
+            <div class="fw-semibold">Order #{{ order.transaction_id }}</div>
             <div class="small text-muted">
-                Buyer: {{ order.buyer.get_full_name|default:order.buyer.username }}
-                &middot; {{ order.date_time|date:"M j, Y, g:i a" }}
+                Buyer: {{ order.transaction.buyer.get_full_name|default:order.transaction.buyer.username }}
+                &middot; {{ order.transaction.date_time|date:"M j, Y, g:i a" }}
             </div>
         </div>
         <div class="d-flex align-items-center gap-3">
-            {% include "components/_status_badge.html" with label=order.display_status tone=order.status_badge_tone %}
+            <div class="text-end">
+                <div class="small text-muted">Payment status</div>
+                {% include "components/_status_badge.html" with label=order.payment_status_label tone=order.payment_status_tone %}
+            </div>
             <div class="text-end">
                 <div class="small text-muted">Your total</div>
                 <div class="price-text fs-5">${{ order.seller_total }}</div>
@@ -45,12 +50,22 @@
     <div class="app-card__body d-flex flex-wrap align-items-center justify-content-between gap-2 border-top">
         <div>
             <p class="small text-muted mb-0">Coordinate payment and pickup directly with the buyer.</p>
-            {% if order.seller_total != order.price %}
-            <p class="small text-muted mb-0">Order total across all sellers: ${{ order.price }}</p>
+            {% if order.seller_total != order.transaction.price %}
+            <p class="small text-muted mb-0">Order total across all sellers: ${{ order.transaction.price }}</p>
             {% endif %}
         </div>
-        <a class="btn btn-navy" href="{% url 'messaging:conversation' order.buyer_id %}">
-            <i class="bi bi-chat-dots" aria-hidden="true"></i>Message Buyer
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            {% if order.order_status == "Unpaid" %}
+            <form method="post" action="{% url 'marketplace:mark_placed_order_paid' order.placed_order_id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>Mark as Paid
+                </button>
+            </form>
+            {% endif %}
+            <a class="btn btn-navy" href="{% url 'messaging:conversation' order.transaction.buyer_id %}">
+                <i class="bi bi-chat-dots" aria-hidden="true"></i>Message Buyer
+            </a>
+        </div>
     </div>
 </div>

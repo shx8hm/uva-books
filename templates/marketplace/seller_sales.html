@@ -1,10 +1,12 @@
 <!--
   AI Citation
-  Description: Seller Orders Received page listing Submitted/Paid transactions
-               containing the signed-in seller's listings.
-  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+  Description: Seller Orders Received page listing per-seller PlacedOrders,
+               including payment status and confirmation actions.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08;
+                  updated 2026-11-14 for PlacedOrders payment tracking.
   Prompt Summary: "Add /sales/ for sellers, filtering a shared cart's line items
-                  to the current seller and linking to Message Buyer."
+                  to the current seller and linking to Message Buyer. Phase 4
+                  update: show per-seller Unpaid/Paid status and Mark as Paid."
 -->
 {% extends "base.html" %}
 
@@ -18,7 +20,7 @@
     <div>
         <h1 class="page-header__title">Orders received</h1>
         <p class="page-header__subtitle">
-            Submitted and paid orders for your listings. Coordinate payment and pickup directly with the buyer.
+            Orders for your listings. Confirm your payment status after coordinating with the buyer; the buyer's order completes once every seller has been paid.
         </p>
     </div>
     <div class="page-header__actions">
