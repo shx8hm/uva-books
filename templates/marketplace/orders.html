@@ -1,9 +1,12 @@
 <!--
   AI Citation
-  Description: Buyer order history with All/Pending/Completed/Cancelled tabs,
-               color-coded status badges, pagination and order rows.
-  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
-  Prompt Summary: "Phase 4: /orders/ transaction history with status filter tabs."
+  Description: Buyer order history with search, status filter dropdown,
+               All/Pending/Completed/Cancelled tabs, pagination and order rows.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08;
+                  updated 2026-11-14 for search/filter/pagination.
+  Prompt Summary: "Phase 4: /orders/ transaction history with status filter tabs.
+                  UI revision: search by order ID/book title, shared filter bar
+                  and 10-row pagination."
 -->
 {% extends "base.html" %}
 
@@ -26,11 +29,13 @@
     </div>
 </div>
 
+{% include "components/_filter_bar.html" with search_query=search_query status_choices=status_choices selected_status=selected_status reset_url=orders_url search_label="Search orders" search_placeholder="Search by order ID or book title..." status_label="Status" %}
+
 <ul class="nav nav-tabs mb-3" aria-label="Order status">
     {% for tab in status_tabs %}
     <li class="nav-item">
         <a class="nav-link {% if selected_status == tab.key %}active{% endif %}"
-           href="{{ orders_url }}?status={{ tab.key }}"
+           href="{{ orders_url }}?status={{ tab.key }}{% if search_query %}&amp;q={{ search_query|urlencode }}{% endif %}"
            {% if selected_status == tab.key %}aria-current="page"{% endif %}>
             {{ tab.label }} <span class="badge rounded-pill text-bg-light ms-1">{{ tab.count }}</span>
         </a>
@@ -64,7 +69,9 @@
 {% include "components/_pagination.html" %}
 {% else %}
 <div class="app-card">
-    {% if selected_status == "all" %}
+    {% if search_query %}
+    {% include "components/_empty_state.html" with empty_icon="bi-search" empty_title="No orders found matching your search" empty_text="Try a different order number or book title, or clear the search and filters." empty_action_url=orders_url empty_action_label="Clear filters" %}
+    {% elif selected_status == "all" %}
     {% include "components/_empty_state.html" with empty_icon="bi-receipt" empty_title="No orders yet" empty_text="When you complete a checkout, your order will appear here." empty_action_url=browse_url empty_action_label="Browse Listings" empty_action_icon="bi-grid" %}
     {% else %}
     {% include "components/_empty_state.html" with empty_icon="bi-receipt" empty_title="No orders in this tab" empty_text="Try another status tab or view all of your orders." empty_action_url=orders_url empty_action_label="View all orders" %}

@@ -10,7 +10,9 @@
 #                  transactional checkout_cart, seller sales, and the listing
 #                  modal's AJAX message-to-Inbox handoff. Phase 4 update: read
 #                  Seller Orders Received from PlacedOrders and mark a seller's
-#                  share Paid. Phase 4.1: seller payment reversal to Unpaid."
+#                  share Paid. Phase 4.1: seller payment reversal to Unpaid.
+#                  UI revision: searchable/filterable/paginated buyer and
+#                  seller order tables."
 # =============================================================================
 
 import csv
@@ -45,6 +47,7 @@ from .models import Cart, CartListing, Listing, PlacedOrder, Transaction
 
 BROWSE_PAGE_SIZE = 12
 TABLE_PAGE_SIZE = 20
+ORDERS_PAGE_SIZE = 10
 
 
 # =============================================================================
@@ -776,18 +779,33 @@ def checkout(request):
 # Orders
 # =============================================================================
 class OrderListView(LoginRequiredMixin, ListView):
-    """13. Buyer transaction history with status filtering tabs."""
+    """13. Buyer transaction history with search, status filter and pagination."""
 
     template_name = "marketplace/orders.html"
     context_object_name = "orders"
-    paginate_by = TABLE_PAGE_SIZE
+    paginate_by = ORDERS_PAGE_SIZE
 
     def get_queryset(self):
+        self.search_query = self.request.GET.get("q", "").strip()
         self.selected_status = self.request.GET.get("status", "all").strip().lower()
         if self.selected_status not in {"all", "pending", "completed", "cancelled"}:
             self.selected_status = "all"
 
         queryset = _order_queryset(self.request.user)
+
+        if self.search_query:
+            search_term = self.search_query.lstrip("#").strip()
+            if search_term:
+                search_filter = Q(
+                    cart__cart_listings__listing__material__book__title__icontains=search_term
+                )
+                if search_term.isdigit():
+                    search_filter |= Q(transaction_id=int(search_term))
+                queryset = queryset.filter(search_filter).distinct()
+
+        # 13.1 Tab counts reflect the active search, not the unfiltered history.
+        self.base_queryset = queryset
+
         if self.selected_status == "pending":
             queryset = queryset.filter(
                 status__in=[
@@ -805,7 +823,7 @@ class OrderListView(LoginRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         _attach_order_display(context["orders"])
 
-        base = Transaction.objects.filter(buyer=self.request.user)
+        base = self.base_queryset
         context["status_tabs"] = [
             {"key": "all", "label": "All", "count": base.count()},
             {
@@ -829,7 +847,18 @@ class OrderListView(LoginRequiredMixin, ListView):
                 "count": base.filter(status=Transaction.Status.CANCELLED).count(),
             },
         ]
-        context["selected_status"] = self.selected_status
+        context.update(
+            {
+                "selected_status": self.selected_status,
+                "search_query": self.search_query,
+                "status_choices": [
+                    ("all", "All statuses"),
+                    ("pending", "Pending"),
+                    ("completed", "Completed"),
+                    ("cancelled", "Cancelled"),
+                ],
+            }
+        )
         return context
 
 
@@ -873,18 +902,49 @@ class SellerSalesView(LoginRequiredMixin, ListView):
 
     template_name = "marketplace/seller_sales.html"
     context_object_name = "orders"
-    paginate_by = TABLE_PAGE_SIZE
+    paginate_by = ORDERS_PAGE_SIZE
 
     def get_queryset(self):
+        self.search_query = self.request.GET.get("q", "").strip()
+        raw_status = self.request.GET.get("status", "").strip().lower()
+        self.selected_status = {
+            "unpaid": PlacedOrder.OrderStatus.UNPAID,
+            "paid": PlacedOrder.OrderStatus.PAID,
+        }.get(raw_status, "")
+
+        queryset = PlacedOrder.objects.filter(
+            seller=self.request.user,
+            transaction__status__in=[
+                Transaction.Status.SUBMITTED,
+                Transaction.Status.PAID,
+            ],
+        )
+
+        if self.search_query:
+            search_term = self.search_query.lstrip("#").strip()
+            if search_term:
+                # 15.1 Match each name token so "Maria Garcia" works as well as
+                #      either name alone, then OR in book-title and order-id.
+                buyer_filter = Q()
+                for part in search_term.split():
+                    buyer_filter &= (
+                        Q(transaction__buyer__first_name__icontains=part)
+                        | Q(transaction__buyer__last_name__icontains=part)
+                        | Q(transaction__buyer__username__icontains=part)
+                    )
+                search_filter = buyer_filter | Q(
+                    transaction__cart__cart_listings__listing__seller=self.request.user,
+                    transaction__cart__cart_listings__listing__material__book__title__icontains=search_term,
+                )
+                if search_term.isdigit():
+                    search_filter |= Q(transaction_id=int(search_term))
+                queryset = queryset.filter(search_filter).distinct()
+
+        if self.selected_status:
+            queryset = queryset.filter(order_status=self.selected_status)
+
         return (
-            PlacedOrder.objects.filter(
-                seller=self.request.user,
-                transaction__status__in=[
-                    Transaction.Status.SUBMITTED,
-                    Transaction.Status.PAID,
-                ],
-            )
-            .select_related("transaction__buyer", "transaction__cart")
+            queryset.select_related("transaction__buyer", "transaction__cart")
             .prefetch_related(
                 "transaction__cart__cart_listings__listing__material__book"
             )
@@ -924,6 +984,17 @@ class SellerSalesView(LoginRequiredMixin, ListView):
                 "neutral",
             )
 
+        context.update(
+            {
+                "search_query": self.search_query,
+                "selected_status": self.selected_status,
+                "status_choices": [
+                    ("", "All payment statuses"),
+                    ("Unpaid", "Unpaid"),
+                    ("Paid", "Paid"),
+                ],
+            }
+        )
         return context
 
 
