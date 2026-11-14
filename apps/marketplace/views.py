@@ -3,14 +3,14 @@
 # Description: Marketplace views: landing, browse listings, my listings + CSV,
 #              listing CRUD/detail/message (AJAX), cart, transactional checkout,
 #              buyer order history and the seller's per-seller Orders Received
-#              view with payment confirmation.
+#              view with payment confirmation and reversal.
 # Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08;
 #                  updated 2026-11-14 for PlacedOrders seller payment tracking.
 # Prompt Summary: "Phase 4/5: marketplace routes, derived listing status,
 #                  transactional checkout_cart, seller sales, and the listing
 #                  modal's AJAX message-to-Inbox handoff. Phase 4 update: read
 #                  Seller Orders Received from PlacedOrders and mark a seller's
-#                  share Paid."
+#                  share Paid. Phase 4.1: seller payment reversal to Unpaid."
 # =============================================================================
 
 import csv
@@ -957,5 +957,39 @@ def mark_placed_order_paid(request, placed_order_id):
         messages.info(request, "This order is already marked as paid.")
     else:
         messages.error(request, "This order cannot be marked as paid.")
+
+    return redirect("marketplace:seller_sales")
+
+
+@login_required
+@require_POST
+def mark_placed_order_unpaid(request, placed_order_id):
+    """15b. Reverse one seller's payment confirmation.
+
+    Only the seller who owns the row may reverse it. The new database trigger
+    reopens the parent Transaction from Paid to Submitted when this seller's
+    share becomes Unpaid; Python never writes Transaction.status.
+    """
+    placed_order = get_object_or_404(
+        PlacedOrder,
+        pk=placed_order_id,
+        seller=request.user,
+        transaction__status__in=[
+            Transaction.Status.SUBMITTED,
+            Transaction.Status.PAID,
+        ],
+    )
+
+    if placed_order.order_status == PlacedOrder.OrderStatus.PAID:
+        placed_order.order_status = PlacedOrder.OrderStatus.UNPAID
+        placed_order.save(update_fields=["order_status"])
+        messages.success(
+            request,
+            f"Order #{placed_order.transaction_id} marked as unpaid.",
+        )
+    elif placed_order.order_status == PlacedOrder.OrderStatus.UNPAID:
+        messages.info(request, "This order is already marked as unpaid.")
+    else:
+        messages.error(request, "This order cannot be marked as unpaid.")
 
     return redirect("marketplace:seller_sales")

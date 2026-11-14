@@ -2,12 +2,13 @@
 # AI Citation
 # Description: Marketplace routes: landing, browse, seller listings + CSV,
 #              listing CRUD/detail/message, cart/checkout, buyer orders and
-#              per-seller Orders Received payment confirmation.
+#              per-seller Orders Received payment confirmation and reversal.
 # Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08;
 #                  updated 2026-11-14 for PlacedOrders payment tracking.
 # Prompt Summary: "Phase 4 + seller fulfillment: wire /listings/browse/,
 #                  /listings/my/, listing CRUD/detail, cart/checkout, orders
-#                  and /sales/. Phase 4 update: /sales/mark-paid/<id>/."
+#                  and /sales/. Phase 4 update: /sales/mark-paid/<id>/ and
+#                  /sales/mark-unpaid/<id>/."
 # =============================================================================
 
 from django.urls import path
@@ -53,10 +54,15 @@ urlpatterns = [
     # Seller orders received (per-seller PlacedOrders rows).
     path('sales/', views.SellerSalesView.as_view(), name='seller_sales'),
 
-    # POST-only payment confirmation for one seller's PlacedOrder.
+    # POST-only payment status changes for one seller's PlacedOrder.
     path(
         'sales/mark-paid/<int:placed_order_id>/',
         views.mark_placed_order_paid,
         name='mark_placed_order_paid',
+    ),
+    path(
+        'sales/mark-unpaid/<int:placed_order_id>/',
+        views.mark_placed_order_unpaid,
+        name='mark_placed_order_unpaid',
     ),
 ]

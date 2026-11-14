@@ -1,12 +1,14 @@
 <!--
   AI Citation
   Description: Seller Orders Received page listing per-seller PlacedOrders,
-               including payment status and confirmation actions.
+               including payment status, confirmation and reversal actions.
   Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08;
-                  updated 2026-11-14 for PlacedOrders payment tracking.
+                  updated 2026-11-14 for PlacedOrders payment tracking and
+                  seller payment reversal.
   Prompt Summary: "Add /sales/ for sellers, filtering a shared cart's line items
                   to the current seller and linking to Message Buyer. Phase 4
-                  update: show per-seller Unpaid/Paid status and Mark as Paid."
+                  update: show per-seller Unpaid/Paid status and Mark as Paid.
+                  Phase 4.1: Mark as Unpaid for a Paid row."
 -->
 {% extends "base.html" %}
 
@@ -20,7 +22,7 @@
     <div>
         <h1 class="page-header__title">Orders received</h1>
         <p class="page-header__subtitle">
-            Orders for your listings. Confirm your payment status after coordinating with the buyer; the buyer's order completes once every seller has been paid.
+            Orders for your listings. Confirm or reverse your payment status after coordinating with the buyer; the buyer's order completes once every seller has been paid.
         </p>
     </div>
     <div class="page-header__actions">
