@@ -4,7 +4,7 @@
 #              sending, editing and soft deletion. Conversation summaries use a
 #              Case/GroupBy Max query; unread bolding is session-based because
 #              Message has no read flag.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+# Source / AI Use: Generated with Claude Code on 2026-11-08.
 # Prompt Summary: "Phase 5: build the Discord-like inbox, chronological thread,
 #                  Max/GroupBy latest-message list and AJAX send endpoints.
 #                  Phase 5.1: sender-only AJAX edit and is_deleted soft delete."

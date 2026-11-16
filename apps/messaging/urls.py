@@ -2,7 +2,7 @@
 # AI Citation
 # Description: Messaging routes: inbox, per-partner conversation, AJAX send and
 #              sender-only message edit/soft-delete endpoints.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+# Source / AI Use: Generated with Claude Code on 2026-11-08.
 # Prompt Summary: "Phase 5: wire /inbox/, /inbox/<user_id>/ and the AJAX
 #                  /inbox/<user_id>/send/ endpoint. Phase 5.1: add
 #                  /messages/edit/<id>/ and /messages/delete/<id>/."

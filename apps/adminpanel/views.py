@@ -3,7 +3,7 @@
 # Description: Custom administration views for the dashboard, catalog CRUD,
 #              required CourseMaterial linking, CatalogRequest review,
 #              user soft-delete/suspension and marketplace moderation.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06;
+# Source / AI Use: Generated with Claude Code on 2026-11-06;
 #                  updated 2026-11-08 for the admin course-context material
 #                  prefill and required Material-to-Course link workflow.
 # Prompt Summary: "Phase 6 + follow-ups: /manage/ screens, CatalogRequest

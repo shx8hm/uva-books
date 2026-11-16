@@ -2,7 +2,7 @@
  * AI Citation
  * Description: Select2 initialization and required-field validation for the
  *              admin Material form's course multi-select.
- * Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07.
+ * Source / AI Use: Generated with Claude Code on 2026-11-07.
  * Prompt Summary: "Make the CourseMaterial course selector searchable, required,
  *                  and visibly validated without inline JavaScript."
  * ========================================================================== */

@@ -2,7 +2,7 @@
 # AI Citation
 # Description: Auth User and Address mappings plus the approved `deleted_at`
 #              soft-delete marker added to the legacy User table on 2026-11-07.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07.
+# Source / AI Use: Generated with Claude Code on 2026-11-07.
 # Prompt Summary: "Add User.deleted_at and document the soft-delete pattern;
 #                  never hard-delete a User row."
 # =============================================================================

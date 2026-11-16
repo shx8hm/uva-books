@@ -2,7 +2,7 @@
 # AI Citation
 # Description: User-facing form for requesting a material that is not yet in the
 #              catalog (the approved CatalogRequest table).
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07.
+# Source / AI Use: Generated with Claude Code on 2026-11-07.
 # Prompt Summary: "CatalogRequest user workflow: let users submit a new material
 #                  or course request with validated title, optional ISBN and note."
 # =============================================================================

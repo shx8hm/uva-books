@@ -2,7 +2,7 @@
 # AI Citation
 # Description: Application-level authorization helpers for standard users and
 #              the custom /manage/ administration views.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+# Source / AI Use: Generated with Claude Code on 2026-11-06.
 # Prompt Summary: "Enforce @login_required and request.user.is_admin checks so
 #                  Users cannot reach Admin views and vice versa."
 # =============================================================================

@@ -3,7 +3,7 @@
 # Description: Catalog views: searchable/paginated course list with CSV export,
 #              context-aware course detail for students/admins, required
 #              materials and available listings, and CatalogRequest submission.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07;
+# Source / AI Use: Generated with Claude Code on 2026-11-07;
 #                  updated 2026-11-08 for the admin course-detail context.
 # Prompt Summary: "Phase 3 + admin context: /catalog/courses/ and
 #                  /catalog/courses/<id>/, with an admin prefill URL for adding

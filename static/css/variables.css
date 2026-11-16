@@ -2,7 +2,7 @@
  * AI Citation
  * Description: Canonical design tokens for UVA Books. This is the only file
  *              where raw color, spacing, radius, shadow and type values live.
- * Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+ * Source / AI Use: Generated with Claude Code on 2026-11-06.
  * Prompt Summary: "Phase 1: establish the global design system (navy sidebar,
  *                  vibrant orange accents, light gray background) and keep every
  *                  design token in a single variables.css per the DRY rules."

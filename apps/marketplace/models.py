@@ -2,7 +2,7 @@
 # AI Citation
 # Description: Unmanaged marketplace model mappings, including the new
 #              PlacedOrders per-seller payment ledger used by Orders Received.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-14.
+# Source / AI Use: Generated with Claude Code on 2026-11-14.
 # Prompt Summary: "Phase 4 update: map the manually created PlacedOrders table
 #                  as managed = False, with transaction/seller FKs, status
 #                  choices and updated_at, ahead of the live schema checkpoint."

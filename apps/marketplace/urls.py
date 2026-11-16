@@ -3,7 +3,7 @@
 # Description: Marketplace routes: landing, browse, seller listings + CSV,
 #              listing CRUD/detail/message, cart/checkout, buyer orders and
 #              per-seller Orders Received payment confirmation and reversal.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08;
+# Source / AI Use: Generated with Claude Code on 2026-11-08;
 #                  updated 2026-11-14 for PlacedOrders payment tracking.
 # Prompt Summary: "Phase 4 + seller fulfillment: wire /listings/browse/,
 #                  /listings/my/, listing CRUD/detail, cart/checkout, orders

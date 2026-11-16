@@ -2,7 +2,7 @@
 # AI Citation
 # Description: Catalog routes: course list, CSV export, course detail, the
 #              material placeholder and the CatalogRequest submission page.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07.
+# Source / AI Use: Generated with Claude Code on 2026-11-07.
 # Prompt Summary: "Phase 3: wire /catalog/courses/ and /catalog/courses/<id>/
 #                  plus the filtered CSV export; keep CatalogRequest."
 # =============================================================================

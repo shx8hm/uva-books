@@ -4,7 +4,7 @@
 #              listing CRUD/detail/message (AJAX), cart, transactional checkout,
 #              buyer order history and the seller's per-seller Orders Received
 #              view with payment confirmation and reversal.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08;
+# Source / AI Use: Generated with Claude Code on 2026-11-08;
 #                  updated 2026-11-14 for PlacedOrders seller payment tracking.
 # Prompt Summary: "Phase 4/5: marketplace routes, derived listing status,
 #                  transactional checkout_cart, seller sales, and the listing

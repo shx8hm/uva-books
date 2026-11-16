@@ -2,7 +2,7 @@
 # AI Citation
 # Description: URL map for the custom /manage/ administration application,
 #              including the approved CatalogRequest review queue.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06;
+# Source / AI Use: Generated with Claude Code on 2026-11-06;
 #                  updated 2026-11-07 for CatalogRequest.
 # Prompt Summary: "Phase 6 + follow-up: routes for dashboard, catalog CRUD,
 #                  catalog requests, users, listings, transactions and messages."

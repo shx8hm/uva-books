@@ -3,7 +3,7 @@
 # Description: Forms for the custom admin catalog management screens. The
 #              MaterialForm spans the Material parent, its optional Book child
 #              and the required CourseMaterial link rows.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06;
+# Source / AI Use: Generated with Claude Code on 2026-11-06;
 #                  updated 2026-11-07 for the required course selector.
 # Prompt Summary: "Add a required, searchable Course multi-select to the admin
 #                  Material form without changing the managed=False schema."

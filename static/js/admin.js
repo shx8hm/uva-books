@@ -3,7 +3,7 @@
  * Description: Shared confirmation-modal controller for the custom admin
  *              screens. It fills one reusable modal shell from data-* attributes
  *              and clears it on close so stale actions never linger.
- * Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+ * Source / AI Use: Generated with Claude Code on 2026-11-06.
  * Prompt Summary: "Phase 6: admin moderation actions must confirm through a
  *                  reusable modal with scoped listeners and clean state."
  * ========================================================================== */

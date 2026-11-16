@@ -2,7 +2,7 @@
  * AI Citation
  * Description: Global, page-agnostic behaviour: responsive sidebar toggle and
  *              the opt-in submit-spinner used by forms with data-loading.
- * Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+ * Source / AI Use: Generated with Claude Code on 2026-11-06.
  * Prompt Summary: "Phase 1: make the fixed desktop sidebar collapsible on
  *                  mobile without inline JavaScript, and add loading feedback
  *                  for form submissions."

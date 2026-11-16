@@ -2,7 +2,7 @@
 # AI Citation
 # Description: Marketplace listing form with a searchable material selector.
 #              Message validation now lives in apps.messaging.forms.MessageForm.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+# Source / AI Use: Generated with Claude Code on 2026-11-08.
 # Prompt Summary: "Phase 4/5: listing form with Material/Price/Condition/
 #                  Description/Quantity; shared messaging form extraction."
 # =============================================================================

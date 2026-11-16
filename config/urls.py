@@ -2,7 +2,7 @@
 # AI Citation
 # Description: Root URL configuration. Account settings live at /profile/,
 #              allauth at /accounts/, custom administration at /manage/.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+# Source / AI Use: Generated with Claude Code on 2026-11-06.
 # Prompt Summary: "Phase 1/2/6: wire the centralized app shell to account
 #                  settings, Google OAuth and the custom admin routes."
 # =============================================================================

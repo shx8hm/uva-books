@@ -3,7 +3,7 @@
 # Description: Presentation helpers that derive UI-only listing/transaction
 #              statuses, condition tones, course labels and material labels
 #              without changing the legacy schema.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06;
+# Source / AI Use: Generated with Claude Code on 2026-11-06;
 #                  updated 2026-11-08 for Phase 4 listing presentation.
 # Prompt Summary: "Derive listing/transaction statuses, conditions and course
 #                  labels without adding database columns."

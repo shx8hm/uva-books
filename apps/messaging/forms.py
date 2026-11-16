@@ -2,7 +2,7 @@
 # AI Citation
 # Description: Shared validation for messaging content. Used by the conversation
 #              AJAX endpoint and the listing-detail Message Seller modal.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+# Source / AI Use: Generated with Claude Code on 2026-11-08.
 # Prompt Summary: "Phase 5: enforce non-blank, 1000-character messages in one
 #                  shared form for both messaging entry points."
 # =============================================================================

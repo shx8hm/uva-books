@@ -2,7 +2,7 @@
 # AI Citation
 # Description: Account settings forms: editable profile fields, the user's
 #              address, and the typed DELETE confirmation for account removal.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+# Source / AI Use: Generated with Claude Code on 2026-11-06.
 # Prompt Summary: "Phase 2: profile ModelForm excluding username/email, inline
 #                  address validation, and a delete form that requires DELETE."
 # =============================================================================

@@ -4,7 +4,7 @@
  *              whitespace validation, auto-scroll, AJAX send, sender-only edit
  *              mode and soft-delete DOM removal.
  *               Used by both the conversation page and listing Message Seller modal.
- * Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-08.
+ * Source / AI Use: Generated with Claude Code on 2026-11-08.
  * Prompt Summary: "Phase 5: isolated external chat.js for auto-expand, counter,
  *                  blank validation, AJAX send and graceful failures.
  *                  Phase 5.1: edit/save-edit and delete AJAX workflows."

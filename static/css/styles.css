@@ -3,7 +3,7 @@
  * Description: Global stylesheet for the UVA Books app shell, sidebar, cards,
  *              tables, forms, status pills, auth pages and admin screens.
  *              Every value comes from static/css/variables.css.
- * Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+ * Source / AI Use: Generated with Claude Code on 2026-11-06.
  * Prompt Summary: "Phase 1: build the Bootstrap 5 shell and reusable UI
  *                  components matching the Figma mockups (navy sidebar, orange
  *                  accents, fixed layout). Phase 2/6 screen styles. Phase 5.1:

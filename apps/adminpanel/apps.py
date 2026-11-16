@@ -1,7 +1,7 @@
 # =============================================================================
 # AI Citation
 # Description: AppConfig for the custom administration screens.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+# Source / AI Use: Generated with Claude Code on 2026-11-06.
 # Prompt Summary: "Phase 6: register the custom /manage/ admin application."
 # =============================================================================
 

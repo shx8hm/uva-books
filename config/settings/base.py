@@ -2,7 +2,7 @@
 # AI Citation
 # Description: Shared Django settings. Extended on 2026-11-06 with the project
 #              static directory, Bootstrap message tags and the adminpanel app.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+# Source / AI Use: Generated with Claude Code on 2026-11-06.
 # Prompt Summary: "Phase 1/6: serve the centralized CSS/JS and register the custom admin app."
 # =============================================================================
 

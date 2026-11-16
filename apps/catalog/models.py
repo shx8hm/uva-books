@@ -2,7 +2,7 @@
 # AI Citation
 # Description: Unmanaged ORM mappings for the catalog tables, including the
 #              approved CatalogRequest table added on 2026-11-07.
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-07.
+# Source / AI Use: Generated with Claude Code on 2026-11-07.
 # Prompt Summary: "Add the approved CatalogRequest model with managed=False and
 #                  db_table='CatalogRequest' without changing any legacy table."
 # =============================================================================

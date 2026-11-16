@@ -2,7 +2,7 @@
 # AI Citation
 # Description: Account settings views: view profile, edit profile + address, and
 #              soft-delete the signed-in user's account (User.deleted_at).
-# Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06;
+# Source / AI Use: Generated with Claude Code on 2026-11-06;
 #                  updated 2026-11-07 for the approved soft-delete schema.
 # Prompt Summary: "Phase 2 + soft-delete follow-up: /profile/, /profile/edit/,
 #                  /profile/delete/; deletion deactivates the user and stamps

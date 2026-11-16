@@ -1,7 +1,7 @@
 <!--
   AI Citation
   Description: Displays a book title when present, otherwise a readable label for a non-book material.
-  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+  Source / AI Use: Generated with Claude Code on 2026-11-06.
   Prompt Summary: "Phase 6: material management must handle Book and non-Book Material rows without a schema change."
 -->
 {% if material.book %}{{ material.book.title }}{% else %}<span class="text-muted">{{ material.get_type_display }} #{{ material.material_id }}</span>{% endif %}

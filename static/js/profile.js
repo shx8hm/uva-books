@@ -2,7 +2,7 @@
  * AI Citation
  * Description: Account-deletion confirmation modal logic. The destructive
  *              button stays disabled until the user types DELETE exactly.
- * Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06.
+ * Source / AI Use: Generated with Claude Code on 2026-11-06.
  * Prompt Summary: "Phase 2: delete-account modal that makes the user type
  *                  DELETE and disables the final button until it matches."
  * ========================================================================== */
