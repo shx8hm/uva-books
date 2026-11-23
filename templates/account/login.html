@@ -1,9 +1,11 @@
 <!--
   AI Citation
   Description: Centered sign-in card with Google OAuth, allauth username/password
-               fallback, inline errors and a forgot-password link.
-  Source / AI Use: Generated with Claude Code on 2026-11-06.
-  Prompt Summary: "IAM mockups: centered white card, Google OAuth button with logo, standard inputs and placeholders."
+               fallback and inline errors. Both forgot-password links are
+               intentionally suppressed.
+  Source / AI Use: Generated with Claude Code (deepseek-flash[1m]) on 2026-11-06;
+                  updated 2026-11-23 to suppress the embedded allauth reset link.
+  Prompt Summary: "IAM mockups: centered white card, Google OAuth button with logo, standard inputs and placeholders. Remove both Forgot your password? links without deleting the original markup."
 -->
 {% extends "base.html" %}
 {% load socialaccount %}
@@ -31,16 +33,34 @@
         {% csrf_token %}
 
         {% for field in form %}
+        {% if field.name == "password" %}
+        {% comment %}
+        The generic field partial renders allauth's PasswordField help_text,
+        which embeds the second "Forgot your password?" link. Keep the original
+        include as a comment, but render only the input, label and errors.
         {% include "components/_form_field.html" with field=field %}
+        {% endcomment %}
+        <div class="mb-3 {% if field.errors %}form-field--error{% endif %}">
+            <label class="form-label" for="{{ field.id_for_label }}">
+                {{ field.label }}{% if field.field.required %}<span class="required-mark" aria-hidden="true">*</span>{% endif %}
+            </label>
+            {{ field }}
+            {% for error in field.errors %}<div class="invalid-feedback d-block" role="alert">{{ error }}</div>{% endfor %}
+        </div>
+        {% else %}
+        {% include "components/_form_field.html" with field=field %}
+        {% endif %}
         {% endfor %}
 
         {% if redirect_field_value %}
         <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
         {% endif %}
 
+        <!--
         <div class="d-flex justify-content-end mb-3">
             <a class="small" href="{% url 'account_reset_password' %}">Forgot your password?</a>
         </div>
+        -->
 
         <button type="submit" class="btn btn-primary w-100">Sign in</button>
     </form>
