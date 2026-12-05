@@ -207,6 +207,7 @@ class BrowseListView(ListView):
     paginate_by = BROWSE_PAGE_SIZE
 
     def get_queryset(self):
+        # (DEMO) 1. Remove leading/trailing whitespace
         self.search_query = self.request.GET.get("q", "").strip()
         self.selected_department = self.request.GET.get("dept", "").strip()
         self.selected_conditions = [
@@ -234,6 +235,7 @@ class BrowseListView(ListView):
         if self.request.user.is_authenticated:
             queryset = queryset.exclude(seller=self.request.user)
 
+        # DEMO. 3. Parameterize user input (prevent SQL injection)
         if self.search_query:
             queryset = queryset.filter(
                 Q(material__book__title__icontains=self.search_query)
@@ -293,7 +295,7 @@ class BrowseListView(ListView):
 
 
 # =============================================================================
-# My listings
+# My listings (Class-Based View)
 # =============================================================================
 class MyListingsView(LoginRequiredMixin, ListView):
     """4. Seller table with derived status filtering/sorting."""
