@@ -227,6 +227,3 @@ sa-key.json
 # Claude Code local settings and permissions
 .claude/
 CLAUDE.md
-
-# Local documentation
-docs/
