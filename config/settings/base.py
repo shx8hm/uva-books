@@ -115,6 +115,10 @@ SOCIALACCOUNT_PROVIDERS = {
 # Code for a custom SocialAccountAdapter that auto-adds address_id and phone_number when the Google-OAuth auto-inserts a User record
 SOCIALACCOUNT_ADAPTER = 'apps.accounts.adapters.CustomSocialAccountAdapter'
 
+# 12/05 - Skip allauth's unstyled intermediate "Sign In Via Google -> Continue" page;
+# the Google button now redirects straight to Google's account chooser.
+SOCIALACCOUNT_LOGIN_ON_GET = True
+
 # 11/06 - Local signup is closed: only the OAuth adapter can satisfy the legacy
 # NOT NULL address/phone columns. Existing users can still log in locally.
 ACCOUNT_ADAPTER = 'apps.accounts.adapters.CustomAccountAdapter'
